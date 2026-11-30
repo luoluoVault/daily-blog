@@ -116,7 +116,16 @@ const posts = fs
     const { meta, body } = parseFrontMatter(fs.readFileSync(path.join(postsDir, file), "utf8"));
     const slug = file.replace(/\.md$/, "");
     const tokens = marked.lexer(body);
-    const html = marked.parser(tokens);
+    const toc = [];
+    let hn = 0;
+    const html = marked
+      .parser(tokens)
+      .replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, lv, inner) => {
+        const id = `s${++hn}`;
+        toc.push({ level: +lv, id, text: strip(inner) });
+        return `<h${lv} id="${id}">${inner}</h${lv}>`;
+      })
+      .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-wrap"><table>$1</table></div>');
     const plain = strip(html);
     // 首页摘录:取前若干段,约 420 字
     let len = 0, n = 0;
@@ -136,6 +145,7 @@ const posts = fs
       minutes: Math.max(1, Math.ceil(plain.length / 350)),
       nodrop: /^<p>[《“「『（("'‘]/.test(html.trim()),
       html,
+      toc,
       excerpt,
     };
   })
@@ -228,7 +238,23 @@ posts.forEach((p, i) => {
   ${prev ? `<a class="press" href="${url(prev)}"><small>← 上一期 · ${no(prev.issue)}</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}
   ${next ? `<a class="press right" href="${url(next)}"><small>下一期 · ${no(next.issue)} →</small><span>${esc(next.title)}</span></a>` : "<span></span>"}
 </nav>`;
-  const content = `<article class="post">
+  const hasToc = p.toc.length >= 3;
+  const tocHtml = hasToc
+    ? `<div class="sheet-backdrop" data-close></div>
+<aside class="toc" id="toc" aria-label="目录">
+  <div class="sheet-grab" aria-hidden="true"><span></span></div>
+  <div class="toc-head"><b>目录</b><span>${p.toc.filter((t) => t.level === 3).length || p.toc.length} 节 · 约 ${p.minutes} 分钟</span><button class="toc-close" data-close aria-label="关闭">完成</button></div>
+  <ol class="toc-list">
+${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t.id}">${esc(t.text)}</a></li>`).join("\n")}
+  </ol>
+</aside>
+<button class="toc-fab" aria-controls="toc" aria-expanded="false">
+  <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle class="ring" cx="18" cy="18" r="15" pathLength="100"/></svg>
+  <span class="fab-text"><small>目录</small><span class="fab-cur">导读</span></span>
+</button>`
+    : "";
+  const content = `<div class="post-layout${hasToc ? " has-toc" : ""}">
+<article class="post">
   <header class="post-head">
     <div class="kicker"><span class="dot"></span>${no(p.issue)} · ${esc(cnDate(p.date))}</div>
     <h1 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h1>
@@ -246,6 +272,8 @@ posts.forEach((p, i) => {
   <div class="prose${p.nodrop ? " nodrop" : ""}">${p.html}</div>
   <div class="endmark" aria-hidden="true">■</div>
 </article>
+${tocHtml}
+</div>
 ${nav}`;
   fs.writeFileSync(path.join(outDir, "posts", `${p.slug}.html`), layout({ title: `${p.title} · ${config.title}`, content, desc: p.summary }));
 });
