@@ -600,7 +600,8 @@ button.flip, .clip-btn, .tr-reset { font: inherit; color: inherit; -webkit-appea
     background: color-mix(in srgb, var(--paper) 82%, transparent);
     -webkit-backdrop-filter: saturate(160%) blur(22px); backdrop-filter: saturate(160%) blur(22px);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
-    transform: translate(-50%, 140%); opacity: 0; transition: transform 0.6s var(--ease), opacity 0.4s var(--ease);
+    transform: translate(-50%, 140%); opacity: 0; transition: transform 0.6s var(--ease), opacity 0.4s var(--ease), width 0.5s var(--ease);
+    overflow: hidden; white-space: nowrap;
   }
   .toc-fab.show { transform: translate(-50%, 0); opacity: 1; }
   .toc-fab:active { transform: translate(-50%, 0) scale(0.95); transition-duration: 0.15s; }
@@ -611,7 +612,9 @@ button.flip, .clip-btn, .tr-reset { font: inherit; color: inherit; -webkit-appea
   .ring { stroke: var(--ink); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
   .fab-text { display: flex; flex-direction: column; text-align: left; line-height: 1.25; max-width: 58vw; }
   .fab-text small { font: 400 10.5px/1.3 var(--sans); letter-spacing: 0.24em; color: var(--muted); }
-  .fab-cur { font: 400 14px/1.4 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fab-cur { display: block; font: 400 14px/1.4 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fab-cur.swap { animation: fab-swap 0.5s var(--ease); }
+  @keyframes fab-swap { from { opacity: 0; transform: translateY(7px); } }
 }
 
 /* ---------- 页脚 ---------- */

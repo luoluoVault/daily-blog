@@ -70,6 +70,21 @@
   var heads = links.map(function (a) { return document.getElementById(a.dataset.id); });
   function topOf(h) { return h.getBoundingClientRect().top + window.scrollY; }
 
+  // 悬浮按钮换标题:宽度平滑伸缩,文字淡入上浮(仿 iOS 灵动岛)
+  function setLabel(t) {
+    if (cur.textContent === t) return;
+    if (!mobile.matches || reduce || !fab.offsetWidth) { cur.textContent = t; fab.style.width = ""; return; }
+    var from = fab.getBoundingClientRect().width;
+    cur.textContent = t;
+    fab.style.width = "";
+    var to = fab.getBoundingClientRect().width;
+    fab.style.width = from + "px";
+    void fab.offsetWidth;
+    fab.style.width = to + "px";
+    cur.classList.remove("swap"); void cur.offsetWidth; cur.classList.add("swap");
+  }
+  mobile.addEventListener && mobile.addEventListener("change", function () { fab.style.width = ""; });
+
   var active = -1, ticking = false;
   function update() {
     ticking = false;
@@ -90,7 +105,7 @@
       // 抽屉按钮显示当前章节(优先显示章,而不是部分)
       var label = "导读";
       for (var j = i; j >= 0; j--) { label = links[j].textContent; if (links[j].parentNode.classList.contains("lv3")) break; }
-      if (cur) cur.textContent = label;
+      if (cur) setLabel(label);
     }
     if (ring) {
       var max = doc.scrollHeight - window.innerHeight;
