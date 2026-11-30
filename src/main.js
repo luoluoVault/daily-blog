@@ -390,8 +390,8 @@
   // 三类反馈,按顺序匹配(越具体越靠前)
   var TYPES = [
     ["hl", ".toc-list a, .row .press, .post-nav a"],
-    ["dim", ".bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
-    ["scale", ".seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
+    ["dim", ".qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
+    ["scale", ".act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
   ];
   var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
   function typeOf(el) { for (var i = 0; i < TYPES.length; i++) if (el.matches(TYPES[i][1])) return TYPES[i][0]; }
@@ -580,4 +580,208 @@
   var link = document.querySelector('link[rel="manifest"]');
   var base = link ? link.getAttribute("href").replace("/manifest.webmanifest", "") : "";
   window.addEventListener("load", function () { navigator.serviceWorker.register(base + "/sw.js").catch(function () {}); });
+})();
+
+// ========== 分享 / 金句卡片 / 听书 ==========
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- 轻提示 ----------
+  var toastEl = null, toastT = null;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    var t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    t.remove();
+    return Promise.resolve();
+  }
+
+  // ---------- 分享文章 ----------
+  var shareBtn = document.querySelector(".act-share");
+  if (shareBtn) shareBtn.addEventListener("click", function () {
+    var data = { title: document.title, text: (document.querySelector('meta[name="description"]') || {}).content || "", url: location.href.split("#")[0] };
+    if (navigator.share) navigator.share(data).catch(function () {});
+    else copy(data.url).then(function () { toast("链接已复制"); });
+  });
+
+  // ---------- 金句卡片 ----------
+  var SEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter("zh", { granularity: "word" }) : null;
+  function words(text) { return SEG ? Array.from(SEG.segment(text), function (s) { return s.segment; }) : text.split(""); }
+  function wrap(ctx, text, maxW) {
+    var lines = [], line = "";
+    words(text).forEach(function (w) {
+      if (ctx.measureText(line + w).width > maxW && line) { lines.push(line); line = w.replace(/^\s+/, ""); }
+      else line += w;
+    });
+    if (line) lines.push(line);
+    // 标点不放行首
+    for (var i = 1; i < lines.length; i++) {
+      while (/^[，。、；：！？”’）》,.;:!?)]/.test(lines[i])) { lines[i - 1] += lines[i][0]; lines[i] = lines[i].slice(1); }
+    }
+    return lines.filter(Boolean);
+  }
+  function cssVar(n, d) { return getComputedStyle(root).getPropertyValue(n).trim() || d; }
+  function drawCard(quote, book, author) {
+    var W = 1080, H = 1350, c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    var x = c.getContext("2d");
+    var serif = '"Noto Serif SC", "Songti SC", serif', display = '"Playfair Display", serif';
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "#e3e3e0"; x.lineWidth = 2; x.strokeRect(54, 54, W - 108, H - 108);
+    x.strokeRect(66, 66, W - 132, H - 132);
+    // 书签
+    x.fillStyle = "#161616";
+    x.beginPath(); x.moveTo(W - 230, 0); x.lineTo(W - 160, 0); x.lineTo(W - 160, 230); x.lineTo(W - 195, 200); x.lineTo(W - 230, 230); x.closePath(); x.fill();
+    // 金句
+    x.fillStyle = "#1d1d1d";
+    var size = quote.length > 60 ? 50 : quote.length > 36 ? 58 : 66;
+    x.font = "400 " + size + "px " + serif;
+    var lines = wrap(x, quote, W - 300), lh = size * 1.75;
+    var y0 = Math.max(400, Math.round((H - (lines.length * lh + 110)) / 2)); // 金句在卡片里垂直居中
+    x.fillStyle = cssVar("--gold", "#b8975a"); x.font = "italic 400 160px " + display;
+    x.fillText("“", 140, y0 - 90); // 引号
+    x.fillStyle = "#1d1d1d"; x.font = "400 " + size + "px " + serif;
+    lines.forEach(function (l, i) { x.fillText(l, 150, y0 + i * lh); });
+    var y = y0 + lines.length * lh + 30;
+    x.fillStyle = cssVar("--gold", "#b8975a"); x.fillRect(150, y, 56, 3);
+    x.fillStyle = "#4b4b4b"; x.font = "400 34px " + serif;
+    x.fillText("— " + book + (author ? "  " + author : ""), 150, y + 72);
+    // 刊名
+    x.fillStyle = "#1d1d1d"; x.font = "700 34px " + serif;
+    x.fillText("每 日 一 书", 150, H - 150);
+    x.fillStyle = "#8b8b8b"; x.font = "italic 400 28px " + display;
+    x.fillText("The Daily Book", 150, H - 104);
+    x.font = "400 24px -apple-system, sans-serif"; x.textAlign = "right";
+    x.fillText(location.host, W - 150, H - 104);
+    return c;
+  }
+  function openCard(quote) {
+    var book = (document.querySelector(".tp-title") || {}).textContent || document.title;
+    var author = (document.querySelector(".tp-author") || {}).textContent || "";
+    var fonts = document.fonts ? Promise.all([
+      document.fonts.load('400 60px "Noto Serif SC"', quote + book + author),
+      document.fonts.load('700 34px "Noto Serif SC"', "每日一书"),
+      document.fonts.load('italic 400 28px "Playfair Display"', "The Daily Book“")
+    ]) : Promise.resolve();
+    fonts.catch(function () {}).then(function () {
+      var canvas = drawCard(quote, "《" + book.trim() + "》", author.trim());
+      canvas.toBlob(function (blob) {
+        var urlObj = URL.createObjectURL(blob);
+        var sheet = document.createElement("div");
+        sheet.className = "card-sheet";
+        sheet.innerHTML = '<div class="card-backdrop"></div><div class="card-panel" role="dialog" aria-label="金句卡片"><img alt="金句卡片"><p class="card-tip">长按图片也可以保存</p><div class="card-acts"><button type="button" class="card-share">分享</button><a class="card-save" download="每日一书-金句.png">保存图片</a><button type="button" class="card-close">完成</button></div></div>';
+        sheet.querySelector("img").src = urlObj;
+        sheet.querySelector(".card-save").href = urlObj;
+        document.body.appendChild(sheet);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { sheet.classList.add("show"); }); });
+        function close() { sheet.classList.remove("show"); setTimeout(function () { sheet.remove(); URL.revokeObjectURL(urlObj); }, 500); }
+        sheet.querySelector(".card-backdrop").addEventListener("click", close);
+        sheet.querySelector(".card-close").addEventListener("click", close);
+        var file = new File([blob], "每日一书-金句.png", { type: "image/png" });
+        var shareBtn2 = sheet.querySelector(".card-share");
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          shareBtn2.addEventListener("click", function () { navigator.share({ files: [file], title: "每日一书" }).catch(function () {}); });
+        } else shareBtn2.remove();
+      }, "image/png");
+    });
+  }
+  [].forEach.call(document.querySelectorAll(".prose blockquote.pull, .quote blockquote"), function (q) {
+    var p = q.querySelector("p") || q;
+    var text = p.textContent.trim();
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "qc-btn"; b.textContent = "生成金句卡片";
+    b.addEventListener("click", function () { openCard(text); });
+    q.insertAdjacentElement("afterend", b);
+  });
+
+  // ---------- 听书 ----------
+  var listen = document.querySelector(".act-listen"), prose = document.querySelector(".post .prose");
+  var synth = window.speechSynthesis;
+  if (!listen || !prose || !synth || !window.SpeechSynthesisUtterance) { if (listen) listen.remove(); return; }
+  var blocks = [].slice.call(prose.querySelectorAll("h2, h3, h4, p, li, dd, .law b"))
+    .filter(function (el) {
+      if (el.closest(".compound, .tracker, .clipjar, .formula.fill, figure.chart, .ch-head .ch-en, .loop, .laws, .flips, .qc-btn")) return false;
+      if (el.matches("li") && el.querySelector("p")) return false;
+      return el.textContent.trim().length > 1;
+    });
+  var voice = null;
+  function pickVoice() {
+    var vs = synth.getVoices().filter(function (v) { return /^zh(-|_)?(CN|Hans)?/i.test(v.lang); });
+    var prefer = ["Tingting", "Xiaoxiao", "Yunxi", "普通话", "Mandarin", "Chinese"];
+    voice = vs.sort(function (a, b) {
+      function score(v) { for (var i = 0; i < prefer.length; i++) if (v.name.indexOf(prefer[i]) > -1) return i; return 99; }
+      return score(a) - score(b);
+    })[0] || null;
+  }
+  pickVoice();
+  if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice);
+
+  var RATES = [1, 1.25, 1.5], rate = 0, idx = -1, playing = false, bar = null, fails = 0;
+  function label(i) {
+    for (var j = i; j >= 0; j--) if (/^H[23]$/.test(blocks[j].tagName)) return blocks[j].getAttribute("data-toc") || blocks[j].textContent;
+    return "导读";
+  }
+  function ui() {
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "player";
+      bar.innerHTML = '<button type="button" class="pl-toggle" aria-label="暂停"></button><div class="pl-info"><small>正在朗读</small><b></b></div><button type="button" class="pl-rate">1×</button><button type="button" class="pl-close" aria-label="停止朗读">×</button><i class="pl-bar"></i>';
+      document.body.appendChild(bar);
+      bar.querySelector(".pl-toggle").addEventListener("click", function () { playing ? pause() : play(idx); });
+      bar.querySelector(".pl-rate").addEventListener("click", function () {
+        rate = (rate + 1) % RATES.length; this.textContent = RATES[rate] + "×";
+        if (playing) { synth.cancel(); speak(idx); }
+      });
+      bar.querySelector(".pl-close").addEventListener("click", stop);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add("show"); }); });
+      document.body.classList.add("listening");
+    }
+    bar.classList.toggle("paused", !playing);
+    bar.querySelector(".pl-toggle").setAttribute("aria-label", playing ? "暂停" : "继续");
+    bar.querySelector(".pl-info b").textContent = label(Math.max(idx, 0));
+    bar.style.setProperty("--p", Math.max(0, idx + 1) / blocks.length);
+  }
+  function mark(i) {
+    blocks.forEach(function (b) { b.classList.remove("reading"); });
+    if (!blocks[i]) return;
+    blocks[i].classList.add("reading");
+    var r = blocks[i].getBoundingClientRect();
+    if (r.top < 90 || r.bottom > innerHeight - 120) window.scrollTo({ top: r.top + scrollY - innerHeight * 0.3, behavior: reduce ? "auto" : "smooth" });
+  }
+  function speak(i) {
+    if (i >= blocks.length) { stop(); toast("全文朗读完毕"); return; }
+    idx = i; mark(i); ui();
+    var u = new SpeechSynthesisUtterance(blocks[i].textContent.replace(/\s+/g, " ").trim());
+    u.lang = "zh-CN"; if (voice) u.voice = voice; u.rate = RATES[rate];
+    u.onend = function () { fails = 0; if (playing && idx === i) speak(i + 1); };
+    u.onerror = function (e) {
+      if (e.error === "interrupted" || e.error === "canceled" || !playing || idx !== i) return;
+      if (++fails >= 2) { stop(); toast("这台设备暂时无法朗读"); return; } // 没有可用语音时不要一路跳到结尾
+      speak(i + 1);
+    };
+    synth.speak(u);
+  }
+  function firstVisible() {
+    for (var i = 0; i < blocks.length; i++) if (blocks[i].getBoundingClientRect().bottom > 100) return i;
+    return 0;
+  }
+  function play(from) { playing = true; synth.cancel(); speak(from >= 0 ? from : firstVisible()); }
+  function pause() { playing = false; synth.cancel(); ui(); }
+  function stop() {
+    playing = false; synth.cancel(); idx = -1;
+    blocks.forEach(function (b) { b.classList.remove("reading"); });
+    if (bar) { bar.classList.remove("show"); var old = bar; bar = null; setTimeout(function () { old.remove(); }, 500); }
+    document.body.classList.remove("listening");
+  }
+  listen.addEventListener("click", function () { if (bar) { playing ? pause() : play(idx); } else play(-1); });
+  window.addEventListener("pagehide", function () { synth.cancel(); });
 })();

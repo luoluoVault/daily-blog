@@ -120,7 +120,7 @@ function wbHtml(html) {
     .join("");
 }
 
-function layout({ title, content, desc = config.description, page = "", active = "" }) {
+function layout({ title, content, desc = config.description, page = "", active = "", path: pagePath = "/" }) {
   content = wbHtml(content);
   const nav = [[`${base}/`, "今日", "home"], ...CATS.filter(([, n]) => posts.some((p) => p.category === n)).map(([s, n]) => [catUrl(s), n, s]), [`${base}/archive.html`, "往期", "archive"]]
     .map(([href, name, key]) => `<a href="${href}"${key === active ? ' class="on" aria-current="page"' : ""}>${name}</a>`)
@@ -135,6 +135,14 @@ function layout({ title, content, desc = config.description, page = "", active =
 <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<meta property="og:type" content="${page.includes("is-post") ? "article" : "website"}">
+<meta property="og:site_name" content="${esc(config.title)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${process.env.SITE_URL || ""}${base}${pagePath}">
+<meta property="og:image" content="${process.env.SITE_URL || ""}${base}/icons/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="${base}/icons/icon-32.png">
 <link rel="apple-touch-icon" href="${base}/icons/icon-180.png">
 <link rel="manifest" href="${base}/manifest.webmanifest">
@@ -376,6 +384,10 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
     <p class="dek">${esc(p.summary)}</p>
     <div class="meta">${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}<span>${esc(cnDate(p.date, false))}</span><span>约 ${p.minutes} 分钟</span></div>
     <div class="pairing"><em>Pairing</em>佐读 · ${pairing(p.minutes)}</div>
+    <div class="post-actions">
+      <button type="button" class="act act-listen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z"/></svg>听书</button>
+      <button type="button" class="act act-share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6.5 6 10 2.5 13.5 6M5.5 9H4.5v8.5h11V9h-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>分享</button>
+    </div>
   </header>
   ${titlePage(p)}
   ${points ? `<section class="keypoints"><h2 class="label">要点 <em>Highlights</em></h2><ol class="points">${points}</ol></section>` : ""}
@@ -387,7 +399,7 @@ ${tocHtml}
 ${nav}`;
   fs.writeFileSync(
     path.join(outDir, "posts", `${p.slug}.html`),
-    layout({ title: `${p.title} · ${config.title}`, content, desc: p.summary, page: "is-inner is-post", active: catSlug(p.category) || "" })
+    layout({ title: `${p.title} · ${config.title}`, content, desc: p.summary, path: `/posts/${p.slug}.html`, page: "is-inner is-post", active: catSlug(p.category) || "" })
   );
 });
 
