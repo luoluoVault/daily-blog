@@ -72,7 +72,11 @@ function buildFonts() {
 
 // ---------- 书封:根据书名生成一张素色书封 ----------
 // 低饱和的素雅色:岩灰蓝 / 鼠尾草绿 / 灰玫瑰 / 石墨 / 雾蓝 / 橄榄灰 / 烟紫
-const PALETTE = ["#3e4a5c", "#55665a", "#7a5f63", "#3b3b40", "#5d6b7a", "#6a6a58", "#5e5468"];
+// 精装布面色:墨绿 / 酒红 / 午夜蓝 / 炭灰 / 深梅 / 孔雀蓝 / 橄榄
+const PALETTE = ["#22392f", "#5a1f27", "#1d2a44", "#2c2c2f", "#3e2a3c", "#173d45", "#3b3d2a"];
+// 佐读:根据阅读时长,自动配一杯/一壶
+const pairing = (m) => (m <= 10 ? "一杯意式浓缩" : m <= 20 ? "一杯澳白" : m <= 30 ? "一杯手冲咖啡" : m <= 45 ? "一壶伯爵红茶" : "一壶红茶，配一块蛋糕");
+const ROMAN = (n) => [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]].reduce((a,[v,r])=>{while(n>=v){a+=r;n-=v;}return a;},"");
 function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; }
 const bookColor = (p) => p.color || PALETTE[hash(p.book || p.title) % PALETTE.length];
 function cover(p, cls = "") {
@@ -118,9 +122,10 @@ function layout({ title, content, desc = config.description, page = "", active =
 </header>
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
-  <div class="foot-plate">${esc(config.title)}<span>${esc(config.subtitle)}</span></div>
+  <div class="foot-plate">${esc(config.title)}<span>The Daily Book</span></div>
   <nav class="foot-nav"><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a><a href="${base}/feed.xml">RSS 订阅</a></nav>
-  <p>© ${new Date().getFullYear()} ${esc(config.title)} · ${esc(config.description)} · ${esc(config.author)}</p>
+  <p class="colophon"><em>Est. MMXXVI</em> · 每日清晨出版 · ${esc(config.author)}编辑<br>正文排印 思源宋体 &amp; Playfair Display</p>
+  <p>© ${new Date().getFullYear()} ${esc(config.title)}</p>
 </footer>
 </body>
 </html>
@@ -214,13 +219,14 @@ const latest = posts[0];
 const today = latest ? latest.date : new Date().toISOString().slice(0, 10);
 const masthead = `<header class="masthead">
   <div class="plate">
+    <div class="plate-top"><em>Vol. I</em><span></span><em>Est. MMXXVI</em><span></span><em>No. ${latest ? String(latest.issue).padStart(3, "0") : "000"}</em></div>
     <h1 class="nameplate">${esc(config.title)}</h1>
     <div class="plate-en">The Daily Book</div>
   </div>
   <div class="dateline">
     <span>${esc(cnDate(today))}</span>
     <span class="greet" data-book="${latest ? bookName(latest) : ""}"></span>
-    <span class="num">${latest ? no(latest.issue) : ""}</span>
+    <span>每日清晨出版</span>
   </div>
 </header>`;
 
@@ -232,26 +238,27 @@ const front = latest
     <a href="${url(latest)}"><h2 class="story-title" style="view-transition-name:title-${latest.issue}">${esc(latest.title)}</h2></a>
     <p class="dek">${esc(latest.summary)}</p>
     <div class="meta">${bookName(latest)}${latest.bookAuthor ? ` ${esc(latest.bookAuthor)} 著` : ""}<span>约 ${latest.minutes} 分钟</span></div>
+    <div class="pairing"><em>Pairing</em>佐读 · ${pairing(latest.minutes)}</div>
     <a class="read press" href="${url(latest)}">阅读全文</a>
   </div>
 </section>
 <section class="today">
   <div class="today-points reveal">
-    <h3 class="label">要点</h3>
+    <h3 class="label">要点 <em>Highlights</em></h3>
     <ol class="points">${pointsList(latest)}</ol>
   </div>
   <div class="today-excerpt reveal">
-    <h3 class="label">导读</h3>
+    <h3 class="label">导读 <em>Preface</em></h3>
     <div class="excerpt prose${latest.nodrop ? " nodrop" : ""}">${latest.excerpt}</div>
     <a class="more-link" href="${url(latest)}">继续阅读</a>
   </div>
 </section>
-${latest.quote ? `<figure class="quote reveal"><blockquote>${esc(latest.quote)}</blockquote><figcaption>${bookName(latest)}</figcaption></figure>` : ""}`
+${latest.quote ? `<figure class="quote reveal"><div class="label">本期金句 <em>Quote of the Day</em></div><blockquote>${esc(latest.quote)}</blockquote><figcaption>${bookName(latest)}</figcaption></figure>` : ""}`
   : `<p class="empty">第一期即将出版。</p>`;
 
 const rest = posts.slice(1, 11);
 const archive = rest.length
-  ? `<section class="more"><h2 class="sec-head"><span>往期精选</span><a href="${base}/archive.html">全部往期 →</a></h2>${listHtml(rest)}</section>`
+  ? `<section class="more"><h2 class="sec-head"><span>往期 <em>Archive</em></span><a href="${base}/archive.html">全部往期</a></h2>${listHtml(rest)}</section>`
   : "";
 fs.writeFileSync(
   path.join(outDir, "index.html"),
@@ -301,8 +308,9 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
     <h1 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h1>
     <p class="dek">${esc(p.summary)}</p>
     <div class="meta">${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}<span>${esc(cnDate(p.date, false))}</span><span>约 ${p.minutes} 分钟</span></div>
+    <div class="pairing"><em>Pairing</em>佐读 · ${pairing(p.minutes)}</div>
   </header>
-  ${points ? `<section class="keypoints"><h2 class="label">要点</h2><ol class="points">${points}</ol></section>` : ""}
+  ${points ? `<section class="keypoints"><h2 class="label">要点 <em>Highlights</em></h2><ol class="points">${points}</ol></section>` : ""}
   <div class="prose${p.nodrop ? " nodrop" : ""}">${p.html}</div>
   <div class="endmark">— 完 —</div>
 </article>
