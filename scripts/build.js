@@ -140,6 +140,12 @@ function layout({ title, content, desc = config.description, page = "", active =
 <link rel="stylesheet" href="${base}/style.css?v=${V.css}">
 <script>
 document.documentElement.classList.add("js");
+// 在页面绘制前应用阅读设置(外观、字号),避免闪一下
+try {
+  var _t = JSON.parse(localStorage.getItem("dbs:theme") || '"auto"'), _f = JSON.parse(localStorage.getItem("dbs:fs") || "2");
+  if (_t === "light" || _t === "dark") document.documentElement.setAttribute("data-theme", _t);
+  document.documentElement.style.setProperty("--fs", [0.9, 0.95, 1, 1.08, 1.16][_f] || 1);
+} catch (e) {}
 // 页面切换方向:进入文章 = 从右推入;返回 = 向右滑走(仿 iOS 导航)
 addEventListener("pagereveal", function (e) {
   var a = window.navigation && navigation.activation;
@@ -156,7 +162,7 @@ addEventListener("pagereveal", function (e) {
 <header class="bar">
   ${page.includes("is-inner") ? `<a class="bar-side back" href="${base}/">‹ 返回</a>` : "<span></span>"}
   <a class="bar-title" href="${base}/">${esc(config.title)}</a>
-  <a class="bar-side right" href="${base}/archive.html">往期</a>
+  <button type="button" class="bar-side right set-btn" aria-label="阅读设置" aria-expanded="false">Aa</button>
 </header>
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
@@ -165,6 +171,13 @@ ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS
   <p class="colophon"><em>Est. MMXXVI</em> · ${esc(config.author)}编辑<br>正文排印 思源宋体 &amp; Playfair Display</p>
   <p>© ${new Date().getFullYear()} ${esc(config.title)}</p>
 </footer>
+<div class="set-backdrop" data-set-close></div>
+<div class="settings" role="dialog" aria-label="阅读设置">
+  <div class="sheet-grab" aria-hidden="true"><span></span></div>
+  <div class="set-head"><b>阅读设置</b><button type="button" data-set-close>完成</button></div>
+  <div class="set-row"><span class="set-label">字号</span><div class="set-size"><button type="button" data-fs="-" aria-label="缩小字号">A</button><div class="set-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button type="button" data-fs="+" aria-label="放大字号">A</button></div></div>
+  <div class="set-row"><span class="set-label">外观</span><div class="seg" role="radiogroup" aria-label="外观"><i class="seg-thumb" aria-hidden="true"></i><button type="button" role="radio" data-theme="light">浅色</button><button type="button" role="radio" data-theme="auto">自动</button><button type="button" role="radio" data-theme="dark">深色</button></div></div>
+</div>
 </body>
 </html>
 `;
@@ -252,7 +265,7 @@ ${list
       <div class="row-meta"><span class="num">${no(p.issue)}</span><span>${esc(cnDate(p.date, false))}</span>${p.category ? `<span class="cat">${esc(p.category)}</span>` : ""}</div>
       <div class="row-main">
         <h3>${esc(p.title)}</h3>
-        <div class="row-book">${bookName(p)}${p.bookEn ? ` <em>${esc(p.bookEn)}</em>` : ""}${p.bookAuthor ? ` · ${esc(p.bookAuthor)}` : ""}<span>约 ${p.minutes} 分钟</span></div>
+        <div class="row-book">${bookName(p)}${p.bookEn ? ` <em>${esc(p.bookEn)}</em>` : ""}${p.bookAuthor ? ` · ${esc(p.bookAuthor)}` : ""}<span>约 ${p.minutes} 分钟</span><span class="read-progress" data-progress="${url(p)}"></span></div>
         <p>${esc(p.summary)}</p>
       </div>
     </a>
@@ -285,7 +298,7 @@ const front = latest
     <div class="kicker">今日${latest.category ? ` · ${esc(latest.category)}` : ""}</div>
     <a href="${url(latest)}"><h2 class="story-title">${esc(latest.title)}</h2></a>
     <p class="dek">${esc(latest.summary)}</p>
-    <div class="meta">${bookName(latest)}${latest.bookAuthor ? ` ${esc(latest.bookAuthor)} 著` : ""}<span>约 ${latest.minutes} 分钟</span></div>
+    <div class="meta">${bookName(latest)}${latest.bookAuthor ? ` ${esc(latest.bookAuthor)} 著` : ""}<span>约 ${latest.minutes} 分钟</span><span class="read-progress" data-progress="${url(latest)}"></span></div>
     <div class="pairing"><em>Pairing</em>佐读 · ${pairing(latest.minutes)}</div>
     <a class="read press" href="${url(latest)}">阅读全文</a>
   </div>

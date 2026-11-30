@@ -371,7 +371,8 @@
 (function () {
   if (!window.Element || !Element.prototype.animate) return;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var dark = window.matchMedia("(prefers-color-scheme: dark)");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  var dark = { get matches() { var t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : mq.matches; } };
 
   // 弹簧曲线:模拟阻尼弹簧,生成 CSS linear() 缓动(不支持时退回 cubic-bezier)
   var SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
@@ -389,8 +390,8 @@
   // 三类反馈,按顺序匹配(越具体越靠前)
   var TYPES = [
     ["hl", ".toc-list a, .row .press, .post-nav a"],
-    ["dim", ".bar-side, .bar-title, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
-    ["scale", ".read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
+    ["dim", ".bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
+    ["scale", ".seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
   ];
   var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
   function typeOf(el) { for (var i = 0; i < TYPES.length; i++) if (el.matches(TYPES[i][1])) return TYPES[i][0]; }
@@ -460,5 +461,114 @@
       if (last !== null && tick !== last) haptic(4);
       last = tick;
     });
+  });
+})();
+
+// ========== 阅读设置 + 续读 ==========
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function get(k, d) { try { var v = localStorage.getItem("dbs:" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem("dbs:" + k, JSON.stringify(v)); } catch (e) {} }
+
+  // ---------- 阅读设置 ----------
+  var SIZES = [0.9, 0.95, 1, 1.08, 1.16];
+  var sheet = document.querySelector(".settings"), btn = document.querySelector(".set-btn");
+  function applyTheme(t) {
+    if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
+    var dark = t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    [].forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) {
+      if (t === "auto") m.setAttribute("content", m.media.indexOf("dark") > -1 ? "#131313" : "#ffffff");
+      else m.setAttribute("content", dark ? "#131313" : "#ffffff");
+    });
+  }
+  function applySize(i) { root.style.setProperty("--fs", SIZES[i]); }
+  var theme = get("theme", "auto"), size = get("fs", 2);
+  applyTheme(theme);
+
+  if (sheet && btn) {
+    var seg = sheet.querySelector(".seg"), dots = [].slice.call(sheet.querySelectorAll(".set-dots i"));
+    function paint() {
+      [].forEach.call(seg.querySelectorAll("button"), function (b, i) {
+        var on = b.dataset.theme === theme;
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        if (on) seg.style.setProperty("--i", i);
+      });
+      dots.forEach(function (d, i) { d.classList.toggle("on", i === size); });
+      sheet.querySelector('[data-fs="-"]').disabled = size === 0;
+      sheet.querySelector('[data-fs="+"]').disabled = size === SIZES.length - 1;
+    }
+    function open() {
+      document.body.classList.add("set-open"); btn.setAttribute("aria-expanded", "true");
+    }
+    function close() {
+      document.body.classList.remove("set-open"); btn.setAttribute("aria-expanded", "false");
+    }
+    btn.addEventListener("click", function () { document.body.classList.contains("set-open") ? close() : open(); });
+    [].forEach.call(document.querySelectorAll("[data-set-close]"), function (el) { el.addEventListener("click", close); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    [].forEach.call(seg.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { theme = b.dataset.theme; set("theme", theme); applyTheme(theme); paint(); });
+    });
+    [].forEach.call(sheet.querySelectorAll("[data-fs]"), function (b) {
+      b.addEventListener("click", function () {
+        var y = window.scrollY / Math.max(1, root.scrollHeight - innerHeight); // 保持阅读位置
+        size = Math.max(0, Math.min(SIZES.length - 1, size + (b.dataset.fs === "+" ? 1 : -1)));
+        set("fs", size); applySize(size); paint();
+        window.scrollTo(0, y * (root.scrollHeight - innerHeight));
+      });
+    });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { applyTheme(theme); });
+    paint();
+  }
+
+  // ---------- 首页 / 往期:显示阅读进度 ----------
+  [].forEach.call(document.querySelectorAll("[data-progress]"), function (el) {
+    var p = get("pos:" + el.dataset.progress, null);
+    if (!p || p.r < 0.02) return;
+    el.textContent = p.done ? "已读完" : "已读 " + Math.round(p.r * 100) + "%";
+    el.classList.add("has");
+  });
+
+  // ---------- 文章页:记录位置 + 续读提示 ----------
+  var prose = document.querySelector(".post .prose");
+  if (!prose) return;
+  var key = "pos:" + location.pathname;
+  var heads = [].slice.call(prose.querySelectorAll("h2[id], h3[id]"));
+  function labelOf(h) { return h.getAttribute("data-toc") || h.textContent; }
+  function current() {
+    var h = null;
+    for (var i = 0; i < heads.length; i++) { if (heads[i].getBoundingClientRect().top <= 120) h = heads[i]; else break; }
+    return h;
+  }
+  var saved = get(key, null), t = null;
+  window.addEventListener("scroll", function () {
+    if (t) return;
+    t = setTimeout(function () {
+      t = null;
+      var max = root.scrollHeight - innerHeight, r = max > 0 ? scrollY / max : 0, h = current();
+      var prev = get(key, null);
+      set(key, { r: r, done: !!(prev && prev.done) || r >= 0.97, id: h ? h.id : "", label: h ? labelOf(h) : "导读", at: Date.now() });
+    }, 400);
+  }, { passive: true });
+
+  if (location.hash || !saved || saved.r < 0.04 || saved.r >= 0.97) return;
+  var toast = document.createElement("div");
+  toast.className = "resume";
+  toast.setAttribute("role", "status");
+  toast.innerHTML = '<button type="button" class="resume-go"><small>继续阅读</small><b></b></button><button type="button" class="resume-x" aria-label="不用了">×</button>';
+  toast.querySelector("b").textContent = saved.label + " · " + Math.round(saved.r * 100) + "%";
+  document.body.appendChild(toast);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { toast.classList.add("show"); }); });
+  function hide() { toast.classList.remove("show"); setTimeout(function () { toast.remove(); }, 600); window.removeEventListener("scroll", onScroll); }
+  function onScroll() { if (scrollY > 300) hide(); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  setTimeout(hide, 9000);
+  toast.querySelector(".resume-x").addEventListener("click", hide);
+  toast.querySelector(".resume-go").addEventListener("click", function () {
+    hide();
+    var target = saved.r * (root.scrollHeight - innerHeight);
+    if (!reduce && Math.abs(target - scrollY) > 1600) window.scrollTo(0, target - 500);
+    window.scrollTo({ top: target, behavior: reduce ? "auto" : "smooth" });
   });
 })();
