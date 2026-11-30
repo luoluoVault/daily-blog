@@ -92,7 +92,36 @@ const V = { css: ver("style.css"), js: ver("main.js") };
 const url = (p) => `${base}/posts/${p.slug}.html`;
 const catUrl = (slug) => `${base}/category/${slug}.html`;
 
+// ---------- 中文按词换行 ----------
+// 浏览器默认按单字换行,会把“提示”“养成”这样的词拆在两行。
+// 构建时用分词把正文切成词,只在词与词之间插入换行点 <wbr>,配合 CSS 的 word-break: keep-all,词内部不再断开。
+const SEG = new Intl.Segmenter("zh", { granularity: "word" });
+const HAN = /\p{Script=Han}/u;
+function wordBreaks(text) {
+  let out = "";
+  for (const { segment } of SEG.segment(text)) {
+    if (out && HAN.test(out.slice(-1)) && HAN.test(segment[0])) out += "<wbr>";
+    out += segment;
+  }
+  return out;
+}
+function wbHtml(html) {
+  let skip = 0;
+  return html
+    .split(/(<[^>]+>)/)
+    .map((part) => {
+      if (part.startsWith("<")) {
+        const m = part.match(/^<(\/?)(pre|code|script|style|textarea|title)\b/i);
+        if (m) skip += m[1] ? -1 : 1;
+        return part;
+      }
+      return skip > 0 ? part : wordBreaks(part);
+    })
+    .join("");
+}
+
 function layout({ title, content, desc = config.description, page = "", active = "" }) {
+  content = wbHtml(content);
   const nav = [[`${base}/`, "今日", "home"], ...CATS.filter(([, n]) => posts.some((p) => p.category === n)).map(([s, n]) => [catUrl(s), n, s]), [`${base}/archive.html`, "往期", "archive"]]
     .map(([href, name, key]) => `<a href="${href}"${key === active ? ' class="on" aria-current="page"' : ""}>${name}</a>`)
     .join("");

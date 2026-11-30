@@ -41,7 +41,7 @@ a { color: inherit; text-decoration: none; }
 .num { font-family: var(--display); font-variant-numeric: lining-nums; letter-spacing: 0.06em; }
 
 main, .foot { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
-main { padding-bottom: 24px; min-height: 70vh; }
+main { padding-bottom: 24px; min-height: 70vh; word-break: keep-all; overflow-wrap: break-word; }
 .is-inner { padding-top: calc(env(safe-area-inset-top) + 52px); }
 .is-home main { padding-top: env(safe-area-inset-top); }
 
@@ -91,14 +91,14 @@ main { padding-bottom: 24px; min-height: 70vh; }
 .sections-in { display: flex; justify-content: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 8px; }
 .sections-in::-webkit-scrollbar { display: none; }
 .sections a {
-  position: relative; flex: none; padding: 13px 12px 12px;
+  position: relative; flex: none; padding: 13px calc(12px - 0.14em) 12px 12px;
   font: 400 13.5px/1 var(--sans); letter-spacing: 0.14em; color: var(--muted); transition: color 0.3s;
 }
 .sections a.on { color: var(--ink); }
 .sections a.on::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); }
 @media (hover: hover) { .sections a:hover { color: var(--ink); } }
 @media (max-width: 860px) {
-  .sections-in { justify-content: flex-start; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .sections-in { justify-content: safe center; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
 }
 
 /* ---------- 通用 ---------- */
@@ -133,7 +133,7 @@ main { padding-bottom: 24px; min-height: 70vh; }
   display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 72px; align-items: center;
   max-width: 900px; margin: 0 auto; padding: 72px 0 64px;
 }
-.story-title { margin: 18px 0 0; font: 400 clamp(30px, 4.4vw, 44px)/1.42 var(--serif); letter-spacing: 0.04em; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+.story-title { margin: 18px 0 0; font: 400 clamp(30px, 4.4vw, 44px)/1.42 var(--serif); letter-spacing: 0.04em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
 @media (hover: hover) { a:hover > .story-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 9px; } }
 .read {
   display: inline-block; margin-top: 30px; padding: 13px 32px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: #fff;
@@ -197,7 +197,7 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .post { max-width: 660px; margin: 0 auto; padding-top: 56px; }
 .post-head { text-align: center; padding-bottom: 40px; }
 .post-head .kicker { justify-content: center; }
-.post-head h1 { margin: 18px 0 0; font: 400 clamp(29px, 5.6vw, 42px)/1.45 var(--serif); letter-spacing: 0.04em; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+.post-head h1 { margin: 18px 0 0; font: 400 clamp(29px, 5.6vw, 42px)/1.45 var(--serif); letter-spacing: 0.04em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
 .post-head .dek { font-size: 17.5px; }
 .post-head .meta { justify-content: center; }
 .post-head .pairing { text-align: center; }
@@ -205,7 +205,7 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .keypoints { padding: 36px 0 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 
 .prose { font-size: 18px; line-height: 2.05; color: var(--ink); }
-.prose p { margin: 1.15em 0; text-align: justify; }
+.prose p { margin: 1.15em 0; text-align: left; }
 .post .prose:not(.nodrop) > p:first-child::first-letter,
 .excerpt:not(.nodrop) > p:first-child::first-letter { float: left; font: 400 3.3em/0.95 var(--serif); margin: 0.12em 0.14em 0 0; }
 .prose h2 { margin: 3.2em 0 0.8em; font: 700 21px/1.6 var(--serif); letter-spacing: 0.08em; text-align: center; }
