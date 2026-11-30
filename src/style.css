@@ -114,36 +114,23 @@ main { padding-bottom: 24px; min-height: 70vh; }
 .press { display: block; transition: transform 0.6s var(--ease), opacity 0.3s; }
 .press:active { transform: scale(0.98); opacity: 0.7; transition-duration: 0.15s; }
 
-/* ---------- 素色书封 ---------- */
-.cover {
-  position: relative; aspect-ratio: 2 / 3; width: 100%; container-type: inline-size;
-  background:
-    linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,0) 4%, rgba(255,255,255,.07) 5.5%, rgba(255,255,255,0) 9%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
-    radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.07), transparent 60%),
-    var(--c-bg, #22392f);
-  border-radius: 1px 3px 3px 1px;
-  box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 20px 40px -20px rgba(0,0,0,.45);
+/* ---------- 扉页:只用排版呈现本期书目 ---------- */
+.titlepage {
+  text-align: center; padding: 40px 24px 36px;
+  border: 1px solid var(--line); outline: 1px solid var(--line); outline-offset: -8px;
 }
-.cover-in {
-  position: absolute; inset: 9cqw 9cqw 9cqw 13cqw;
-  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
-  outline: 0.5px solid color-mix(in srgb, var(--gold) 45%, transparent); outline-offset: -2.6cqw;
-  display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-start;
-  padding: 11cqw 9cqw;
-}
-.cover-title, .cover-author {
-  background: linear-gradient(170deg, #e9d6a8 0%, #c2a062 45%, #f1e2bb 60%, #a8874c 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.cover-title { writing-mode: vertical-rl; white-space: nowrap; letter-spacing: 0.2em; font: 700 min(13cqw, calc(74cqw / var(--len, 4)))/1.1 var(--serif); }
-.cover-author { writing-mode: vertical-rl; align-self: flex-end; white-space: nowrap; font: 400 5.2cqw/1 var(--serif); letter-spacing: 0.22em; }
-.cover.mini .cover-author { display: none; }
+.tp-label { font: 400 11px/1 var(--sans); letter-spacing: 0.32em; color: var(--accent); }
+.tp-label em { margin-left: 6px; font: italic 400 13px/1 var(--display); letter-spacing: 0.04em; color: var(--muted); }
+.tp-title { margin-top: 28px; font: 700 clamp(26px, 3.2vw, 32px)/1.35 var(--serif); letter-spacing: 0.22em; padding-left: 0.22em; word-break: keep-all; }
+.tp-en { margin-top: 10px; font: italic 400 18px/1.4 var(--display); color: var(--ink-2); letter-spacing: 0.02em; }
+.tp-rule { width: 28px; height: 1px; margin: 24px auto; background: var(--gold); }
+.tp-author { font: 400 15px/1.5 var(--serif); letter-spacing: 0.2em; padding-left: 0.2em; }
+.tp-author-en { margin-top: 6px; font: italic 400 14px/1.4 var(--display); color: var(--muted); letter-spacing: 0.02em; }
+@media (hover: hover) { .story-book:hover .titlepage { border-color: var(--ink-2); } }
 
 /* ---------- 首页:今日这本书 ---------- */
 .story {
-  display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 72px; align-items: center;
+  display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 72px; align-items: center;
   max-width: 900px; margin: 0 auto; padding: 72px 0 64px;
 }
 .story-title { margin: 18px 0 0; font: 400 clamp(30px, 4.4vw, 44px)/1.42 var(--serif); letter-spacing: 0.04em; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
@@ -157,7 +144,7 @@ main { padding-bottom: 24px; min-height: 70vh; }
 @media (prefers-color-scheme: dark) { .read { color: var(--paper); } }
 @media (max-width: 720px) {
   .story { grid-template-columns: 1fr; gap: 34px; padding: 48px 0 44px; text-align: center; }
-  .story-cover { width: 150px; margin: 0 auto; }
+  .story-book { width: 100%; max-width: 300px; margin: 0 auto; }
   .story .kicker { justify-content: center; }
   .story .meta { justify-content: center; }
 }
@@ -184,17 +171,18 @@ main { padding-bottom: 24px; min-height: 70vh; }
 .sec-head span { font: 400 12px/1 var(--sans); letter-spacing: 0.32em; color: var(--accent); }
 .sec-head a { font: 400 12.5px/1 var(--sans); letter-spacing: 0.1em; color: var(--ink-2); }
 section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); }
-.row .press { display: grid; grid-template-columns: 110px minmax(0, 1fr) 64px; gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.row .press { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--line); align-items: start; }
 .row-meta { display: flex; flex-direction: column; gap: 4px; font: 400 12px/1.5 var(--sans); color: var(--muted); letter-spacing: 0.04em; }
 .row-meta .num { font-size: 15px; color: var(--ink); }
 .row-meta .cat { color: var(--accent); letter-spacing: 0.2em; }
 .row h3 { margin: 0; font: 400 21px/1.55 var(--serif); letter-spacing: 0.03em; word-break: keep-all; overflow-wrap: anywhere; }
 .row-book { margin-top: 4px; font: 400 13px/1.6 var(--sans); color: var(--muted); }
 .row-book span { margin-left: 14px; }
+.row-book em { font: italic 400 14px/1 var(--display); }
 .row p { margin: 10px 0 0; font-size: 15px; line-height: 1.85; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (hover: hover) { .row a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } }
 @media (max-width: 640px) {
-  .row .press { grid-template-columns: minmax(0, 1fr) 54px; gap: 8px 20px; padding: 24px 0; }
+  .row .press { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 24px 0; }
   .row-meta { grid-column: 1 / -1; flex-direction: row; gap: 14px; align-items: baseline; }
   .row h3 { font-size: 18.5px; }
 }
@@ -206,12 +194,12 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 /* ---------- 文章页 ---------- */
 .post { max-width: 660px; margin: 0 auto; padding-top: 56px; }
 .post-head { text-align: center; padding-bottom: 40px; }
-.post-head .cover { width: 96px; margin: 0 auto 34px; }
 .post-head .kicker { justify-content: center; }
 .post-head h1 { margin: 18px 0 0; font: 400 clamp(29px, 5.6vw, 42px)/1.45 var(--serif); letter-spacing: 0.04em; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 .post-head .dek { font-size: 17.5px; }
 .post-head .meta { justify-content: center; }
 .post-head .pairing { text-align: center; }
+.post .titlepage { margin-bottom: 40px; }
 .keypoints { padding: 36px 0 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 
 .prose { font-size: 18px; line-height: 2.05; color: var(--ink); }

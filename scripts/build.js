@@ -70,19 +70,18 @@ function buildFonts() {
   fs.writeFileSync(path.join(outDir, "fonts.css"), css);
 }
 
-// ---------- 书封:根据书名生成一张素色书封 ----------
-// 低饱和的素雅色:岩灰蓝 / 鼠尾草绿 / 灰玫瑰 / 石墨 / 雾蓝 / 橄榄灰 / 烟紫
-// 精装布面色:墨绿 / 酒红 / 午夜蓝 / 炭灰 / 深梅 / 孔雀蓝 / 橄榄
-const PALETTE = ["#22392f", "#5a1f27", "#1d2a44", "#2c2c2f", "#3e2a3c", "#173d45", "#3b3d2a"];
 // 佐读:根据阅读时长,自动配一杯/一壶
 const pairing = (m) => (m <= 10 ? "一杯意式浓缩" : m <= 20 ? "一杯澳白" : m <= 30 ? "一杯手冲咖啡" : m <= 45 ? "一壶伯爵红茶" : "一壶红茶，配一块蛋糕");
-const ROMAN = (n) => [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]].reduce((a,[v,r])=>{while(n>=v){a+=r;n-=v;}return a;},"");
-function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; }
-const bookColor = (p) => p.color || PALETTE[hash(p.book || p.title) % PALETTE.length];
-function cover(p, cls = "") {
-  const name = p.book || p.title;
-  return `<div class="cover ${cls}" style="--c-bg:${bookColor(p)};--len:${[...name].length};view-transition-name:cover-${p.issue}" aria-hidden="true">
-  <div class="cover-in"><span class="cover-title">${esc(name)}</span>${p.bookAuthor ? `<span class="cover-author">${esc(p.bookAuthor)}</span>` : ""}</div>
+// 扉页:只用排版呈现本期书目(不画假封面)
+function titlePage(p) {
+  const en = [p.bookAuthorEn, p.bookYear].filter(Boolean).join(" · ");
+  return `<div class="titlepage" style="view-transition-name:book-${p.issue}">
+  <div class="tp-label">本期书目 <em>The Book</em></div>
+  <div class="tp-title">${esc(p.book || p.title)}</div>
+  ${p.bookEn ? `<div class="tp-en">${esc(p.bookEn)}</div>` : ""}
+  <div class="tp-rule"></div>
+  ${p.bookAuthor ? `<div class="tp-author">${esc(p.bookAuthor)}</div>` : ""}
+  ${en ? `<div class="tp-author-en">${esc(en)}</div>` : ""}
 </div>`;
 }
 
@@ -162,6 +161,9 @@ const posts = fs
       date: meta.date || slug.slice(0, 10),
       book: meta.book || "",
       bookAuthor: meta.bookAuthor || "",
+      bookEn: meta.bookEn || "",
+      bookAuthorEn: meta.bookAuthorEn || "",
+      bookYear: meta.bookYear || "",
       category: meta.category || "",
       color: meta.color || "",
       tags: meta.tags || [],
@@ -203,10 +205,9 @@ ${list
       <div class="row-meta"><span class="num">${no(p.issue)}</span><span>${esc(cnDate(p.date, false))}</span>${p.category ? `<span class="cat">${esc(p.category)}</span>` : ""}</div>
       <div class="row-main">
         <h3 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h3>
-        <div class="row-book">${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)}` : ""}<span>约 ${p.minutes} 分钟</span></div>
+        <div class="row-book">${bookName(p)}${p.bookEn ? ` <em>${esc(p.bookEn)}</em>` : ""}${p.bookAuthor ? ` · ${esc(p.bookAuthor)}` : ""}<span>约 ${p.minutes} 分钟</span></div>
         <p>${esc(p.summary)}</p>
       </div>
-      ${cover(p, "mini")}
     </a>
   </article>`
   )
@@ -232,7 +233,7 @@ const masthead = `<header class="masthead">
 
 const front = latest
   ? `<section class="story reveal">
-  <a class="story-cover press" href="${url(latest)}">${cover(latest)}</a>
+  <a class="story-book press" href="${url(latest)}">${titlePage(latest)}</a>
   <div class="story-text">
     <div class="kicker">今日${latest.category ? ` · ${esc(latest.category)}` : ""}</div>
     <a href="${url(latest)}"><h2 class="story-title" style="view-transition-name:title-${latest.issue}">${esc(latest.title)}</h2></a>
@@ -303,13 +304,13 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
   const content = `<div class="post-layout${hasToc ? " has-toc" : ""}">
 <article class="post">
   <header class="post-head">
-    ${cover(p, "small")}
     <div class="kicker">${catLink(p) || "全书精华"}<span class="num">${no(p.issue)}</span></div>
     <h1 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h1>
     <p class="dek">${esc(p.summary)}</p>
     <div class="meta">${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}<span>${esc(cnDate(p.date, false))}</span><span>约 ${p.minutes} 分钟</span></div>
     <div class="pairing"><em>Pairing</em>佐读 · ${pairing(p.minutes)}</div>
   </header>
+  ${titlePage(p)}
   ${points ? `<section class="keypoints"><h2 class="label">要点 <em>Highlights</em></h2><ol class="points">${points}</ol></section>` : ""}
   <div class="prose${p.nodrop ? " nodrop" : ""}">${p.html}</div>
   <div class="endmark">— 完 —</div>
