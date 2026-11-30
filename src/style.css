@@ -62,7 +62,6 @@ main { padding-bottom: 24px; min-height: 70vh; word-break: keep-all; overflow-wr
 .bar-title { font: 700 16px/1 var(--serif); letter-spacing: 0.32em; padding-left: 0.32em; }
 .bar-side { font: 400 13.5px/1 var(--sans); color: var(--ink-2); padding: 8px 0; letter-spacing: 0.06em; }
 .bar-side.right { justify-self: end; }
-.bar-side:active { opacity: 0.4; }
 
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 1.5px; z-index: 30; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
 
@@ -113,7 +112,6 @@ main { padding-bottom: 24px; min-height: 70vh; word-break: keep-all; overflow-wr
 .label { margin: 0 0 20px; font: 400 12px/1 var(--sans); letter-spacing: 0.32em; color: var(--accent); }
 .label em, .sec-head em { margin-left: 8px; font: italic 400 14px/1 var(--display); letter-spacing: 0.04em; color: var(--muted); }
 .press { display: block; transition: transform 0.6s var(--ease), opacity 0.3s; }
-.press:active { transform: scale(0.98); opacity: 0.7; transition-duration: 0.15s; }
 
 /* ---------- 扉页:只用排版呈现本期书目 ---------- */
 .titlepage {
@@ -474,7 +472,6 @@ button.flip, .clip-btn, .tr-reset { font: inherit; color: inherit; -webkit-appea
 .flip .back { transform: rotateY(180deg); background: var(--paper-2); }
 .flip.flipped .face:not(.back) { transform: rotateY(-180deg); }
 .flip.flipped .back { transform: rotateY(0); }
-.flip:active .face { transition-duration: 0.7s; }
 .flip .back small { color: var(--accent); }
 .prose .laws { margin: 2em 0; }
 .laws .law { padding: 0; border: 0; }
@@ -500,7 +497,6 @@ button.flip, .clip-btn, .tr-reset { font: inherit; color: inherit; -webkit-appea
 .clipjar { margin: 16px 0 6px; }
 .clip-ctl { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 14px; }
 .clip-btn { padding: 9px 20px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; font: 400 13px/1 var(--sans) !important; letter-spacing: 0.14em; color: var(--accent) !important; transition: transform 0.4s var(--ease), background-color 0.3s; }
-.clip-btn:active { transform: scale(0.94); }
 .clip-count { font: 400 15px/1 var(--display); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .clips i.moved { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); opacity: 1; animation: hop 0.5s var(--ease); }
 @keyframes hop { 40% { transform: translateY(-8px); } }
@@ -519,7 +515,6 @@ button.flip, .clip-btn, .tr-reset { font: inherit; color: inherit; -webkit-appea
   transition: background-color 0.35s var(--ease), border-color 0.35s, color 0.35s, transform 0.4s var(--ease);
 }
 .tr-day b { font: 400 15px/1 var(--display); color: var(--ink-2); }
-.tr-day:active { transform: scale(0.9); }
 .tr-day.is-today { border-color: var(--ink); }
 .tr-day.done { background: var(--accent); border-color: var(--accent); color: rgba(255,255,255,.75); }
 .tr-day.done b { color: #fff; }
@@ -604,7 +599,6 @@ button.flip, .clip-btn, .tr-reset { font: inherit; color: inherit; -webkit-appea
     overflow: hidden; white-space: nowrap;
   }
   .toc-fab.show { transform: translate(-50%, 0); opacity: 1; }
-  .toc-fab:active { transform: translate(-50%, 0) scale(0.95); transition-duration: 0.15s; }
   .sheet-open .toc-fab { transform: translate(-50%, 140%); opacity: 0; }
   .toc-fab svg { width: 28px; height: 28px; transform: rotate(-90deg); flex: none; }
   .toc-fab circle { fill: none; stroke-width: 2.4; }
@@ -651,3 +645,6 @@ html:active-view-transition-type(back)::view-transition-new(root) { animation: 0
   *, ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* iOS 式按键反馈由 main.js 处理;避免系统自带的点击高亮与长按菜单干扰 */
+.read, .clip-btn, .flip, .tr-day, .toc-fab, .press, .cta, .bar-side, .toc-close, .tr-reset { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }

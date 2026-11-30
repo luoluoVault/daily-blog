@@ -365,3 +365,100 @@
     render();
   });
 })();
+
+// ========== iOS 式按键反馈 ==========
+// 按下瞬间响应;松手用弹簧回弹;滑动即取消;轻点也会完整播放一次反馈。
+(function () {
+  if (!window.Element || !Element.prototype.animate) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  // 弹簧曲线:模拟阻尼弹簧,生成 CSS linear() 缓动(不支持时退回 cubic-bezier)
+  var SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+  try {
+    var pts = [], x = 0, v = 0, k = 260, c = 18, dt = 1 / 120;
+    for (var i = 0; i <= 60; i++) {
+      pts.push(x.toFixed(3));
+      for (var j = 0; j < 1; j++) { var a = -k * (x - 1) - c * v; v += a * dt * 1; x += v * dt * 1; }
+    }
+    pts[pts.length - 1] = "1";
+    var lin = "linear(" + pts.join(",") + ")";
+    if (window.CSS && CSS.supports("animation-timing-function", lin)) SPRING = lin;
+  } catch (e) {}
+
+  // 三类反馈,按顺序匹配(越具体越靠前)
+  var TYPES = [
+    ["hl", ".toc-list a, .row .press, .post-nav a"],
+    ["dim", ".bar-side, .bar-title, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
+    ["scale", ".read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
+  ];
+  var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
+  function typeOf(el) { for (var i = 0; i < TYPES.length; i++) if (el.matches(TYPES[i][1])) return TYPES[i][0]; }
+
+  var cur = null; // { el, type, t0, x, y, anims }
+  function down(el, type) {
+    var anims = [];
+    if (type === "scale") {
+      var s = el.matches(".flip, .story-book, .row .press") ? 0.97 : 0.94;
+      anims.push(el.animate([{ scale: "1" }, { scale: String(s) }], { duration: reduce ? 0 : 140, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "forwards" }));
+    } else if (type === "dim") {
+      anims.push(el.animate([{ opacity: 1 }, { opacity: 0.32 }], { duration: 60, fill: "forwards" }));
+    } else if (type === "hl") {
+      var bg = getComputedStyle(el).backgroundColor, hl = dark.matches ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.055)";
+      anims.push(el.animate([{ backgroundColor: bg }, { backgroundColor: hl }], { duration: 60, fill: "forwards" }));
+      el._bg = bg; el._hl = hl;
+    }
+    return anims;
+  }
+  function up(p) {
+    var el = p.el;
+    var done;
+    if (p.type === "scale") {
+      var from = getComputedStyle(el).scale;
+      done = el.animate([{ scale: from === "none" ? "0.95" : from }, { scale: "1" }], { duration: reduce ? 0 : 620, easing: SPRING });
+    } else if (p.type === "dim") {
+      done = el.animate([{ opacity: 0.32 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
+    } else {
+      done = el.animate([{ backgroundColor: el._hl }, { backgroundColor: el._bg }], { duration: 420, easing: "ease-out" });
+    }
+    p.anims.forEach(function (a) { a.cancel(); });
+    return done;
+  }
+  function release(cancelled) {
+    if (!cur) return;
+    var p = cur; cur = null;
+    var wait = Math.max(0, 110 - (performance.now() - p.t0)); // 轻点时也让按下状态停留片刻
+    if (cancelled) wait = 0;
+    setTimeout(function () { up(p); }, wait);
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    if (e.button > 0) return;
+    var el = e.target.closest(ALL);
+    if (!el || el.disabled) return;
+    release(true);
+    var type = typeOf(el);
+    cur = { el: el, type: type, t0: performance.now(), x: e.clientX, y: e.clientY, anims: down(el, type) };
+  }, { passive: true });
+  document.addEventListener("pointermove", function (e) {
+    if (cur && Math.hypot(e.clientX - cur.x, e.clientY - cur.y) > 10) release(true); // 一滑动就取消
+  }, { passive: true });
+  document.addEventListener("pointerup", function () { release(false); }, { passive: true });
+  document.addEventListener("pointercancel", function () { release(true); }, { passive: true });
+  window.addEventListener("blur", function () { release(true); });
+  window.addEventListener("pagehide", function () { release(true); });
+
+  // 触感:安卓支持网页震动;iPhone 的网页不支持,不会有影响
+  function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest(".flip, .tr-day, .clip-btn, .toc-fab")) haptic(8);
+  });
+  [].forEach.call(document.querySelectorAll(".compound input[type=range]"), function (r) {
+    var last = null;
+    r.addEventListener("input", function () {
+      var tick = r.classList.contains("cp-r") ? Math.round(parseFloat(r.value)) : Math.floor(parseInt(r.value, 10) / 30);
+      if (last !== null && tick !== last) haptic(4);
+      last = tick;
+    });
+  });
+})();
