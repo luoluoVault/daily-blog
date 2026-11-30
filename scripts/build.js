@@ -10,13 +10,21 @@ const outDir = path.join(root, "dist");
 // BASE_URL 用于部署到子路径(如 /daily-blog),不带结尾斜杠
 const base = (process.env.BASE_URL ?? config.baseUrl ?? "").replace(/\/$/, "");
 
+// 栏目:front matter 里的 category 填中文名
+const CATS = [
+  ["business", "商业"], ["psychology", "心理"], ["history", "历史"], ["science", "科学"],
+  ["philosophy", "哲学"], ["society", "社会"], ["biography", "传记"], ["literature", "文学"],
+];
+const catSlug = (name) => (CATS.find((c) => c[1] === name) || [])[0];
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const strip = (html) => html.replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/g, " ").replace(/\s+/g, " ").trim();
 const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
-function cnDate(d) {
+function cnDate(d, withWeek = true) {
   const t = new Date(d + "T00:00:00Z");
   if (isNaN(t)) return d;
-  return `${t.getUTCFullYear()}年${t.getUTCMonth() + 1}月${t.getUTCDate()}日 星期${WEEK[t.getUTCDay()]}`;
+  const s = `${t.getUTCFullYear()}年${t.getUTCMonth() + 1}月${t.getUTCDate()}日`;
+  return withWeek ? `${s} 星期${WEEK[t.getUTCDay()]}` : s;
 }
 const no = (n) => "No." + String(n).padStart(3, "0");
 
@@ -30,18 +38,19 @@ function parseFrontMatter(raw) {
     const key = line.slice(0, i).trim();
     let val = line.slice(i + 1).trim().replace(/^["']|["']$/g, "");
     if (key === "tags") val = val.replace(/^\[|\]$/g, "").split(",").map((t) => t.trim()).filter(Boolean);
+    if (key === "points") val = val.split("|").map((t) => t.trim()).filter(Boolean);
     meta[key] = val;
   }
   return { meta, body: m[2] };
 }
 
-// ---------- 字体:自托管 Noto Serif SC(按字切片,只下载用到的字) ----------
+// ---------- 字体:自托管(按字切片,只下载页面用到的字) ----------
 function buildFonts() {
   const fontDir = path.join(outDir, "fonts");
   fs.mkdirSync(fontDir, { recursive: true });
   const sets = [
     ["noto-serif-sc", ["400", "700", "900"]],
-    ["unifrakturmaguntia", ["400"]],
+    ["playfair-display", ["400", "700", "900", "400-italic"]],
   ];
   let css = "";
   for (const [pkg, weights] of sets) {
@@ -60,28 +69,32 @@ function buildFonts() {
   fs.writeFileSync(path.join(outDir, "fonts.css"), css);
 }
 
-// ---------- 书封:根据书名生成一张"排版书封" ----------
-const PALETTE = [
-  ["#7c2a1e", "#f3e7d3"], ["#1e3452", "#efe6d2"], ["#2d4a3a", "#f0e8d5"],
-  ["#b07a2a", "#1c1912"], ["#25231e", "#eadfc7"], ["#5b2a44", "#f2e5d8"], ["#3d5a6c", "#f1e9d9"],
-];
+// ---------- 书封:根据书名生成一张极简书封 ----------
+const PALETTE = ["#13294b", "#5a1a1f", "#1f3b33", "#2a2a2e", "#3b2f4a", "#1d4a5e", "#4a3424"];
 function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; }
 function cover(p, cls = "") {
   const name = p.book || p.title;
-  const [bg, fg] = PALETTE[hash(name) % PALETTE.length];
-  return `<div class="cover ${cls}" style="--c-bg:${bg};--c-fg:${fg};--len:${[...name].length};view-transition-name:cover-${p.issue}" aria-hidden="true">
-  <div class="cover-in"><span class="cover-title">${esc(name)}</span>${p.bookAuthor ? `<span class="cover-author">${esc(p.bookAuthor)}</span>` : ""}<span class="cover-mark">每日一书 · ${no(p.issue)}</span></div>
+  const bg = PALETTE[hash(name) % PALETTE.length];
+  return `<div class="cover ${cls}" style="--c-bg:${bg};--len:${[...name].length};view-transition-name:cover-${p.issue}" aria-hidden="true">
+  <div class="cover-in"><span class="cover-title">${esc(name)}</span>${p.bookAuthor ? `<span class="cover-author">${esc(p.bookAuthor)}</span>` : ""}<span class="cover-mark">THE DAILY BOOK</span></div>
 </div>`;
 }
 
-function layout({ title, content, desc = config.description, home = false }) {
+const url = (p) => `${base}/posts/${p.slug}.html`;
+const catUrl = (slug) => `${base}/category/${slug}.html`;
+
+function layout({ title, content, desc = config.description, page = "", active = "" }) {
+  const nav = [[`${base}/`, "今日", "home"], ...CATS.map(([s, n]) => [catUrl(s), n, s]), [`${base}/archive.html`, "往期", "archive"]]
+    .map(([href, name, key]) => `<a href="${href}"${key === active ? ' class="on" aria-current="page"' : ""}>${name}</a>`)
+    .join("");
+  const sections = `<nav class="sections" aria-label="栏目"><div class="sections-in">${nav}</div></nav>`;
   return `<!doctype html>
 <html lang="${config.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="${base}/feed.xml">
@@ -90,18 +103,18 @@ function layout({ title, content, desc = config.description, home = false }) {
 <script>document.documentElement.classList.add("js")</script>
 <script src="${base}/main.js" defer></script>
 </head>
-<body class="${home ? "is-home" : "is-inner"}">
+<body class="${page}">
 <div class="progress" aria-hidden="true"></div>
 <header class="bar">
+  <a class="bar-side" href="${base}/">今日</a>
   <a class="bar-title" href="${base}/">${esc(config.title)}</a>
-  <nav><a href="${base}/">往期</a><a href="${base}/about.html">关于</a><a href="${base}/feed.xml">订阅</a></nav>
+  <a class="bar-side right" href="${base}/archive.html">往期</a>
 </header>
-<main>
-${content}
-</main>
+${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
-  <div class="foot-plate">${esc(config.title)}</div>
-  <p>${esc(config.description)} · ${esc(config.author)} 编辑出品 · © ${new Date().getFullYear()}</p>
+  <div class="foot-plate">${esc(config.title)}<span>${esc(config.subtitle)}</span></div>
+  <nav class="foot-nav"><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a><a href="${base}/feed.xml">RSS 订阅</a></nav>
+  <p>© ${new Date().getFullYear()} ${esc(config.title)} · ${esc(config.description)} · ${esc(config.author)}</p>
 </footer>
 </body>
 </html>
@@ -127,9 +140,9 @@ const posts = fs
       })
       .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-wrap"><table>$1</table></div>');
     const plain = strip(html);
-    // 首页摘录:取前若干段,约 420 字
+    // 首页摘录:取开头若干段,约 360 字
     let len = 0, n = 0;
-    while (n < tokens.length && len < 420) { len += strip(marked.parser(Object.assign([tokens[n]], { links: tokens.links }))).length; n++; }
+    while (n < tokens.length && len < 360) { len += strip(marked.parser(Object.assign([tokens[n]], { links: tokens.links }))).length; n++; }
     const excerpt = marked.parser(Object.assign(tokens.slice(0, n), { links: tokens.links }));
     const q = html.match(/<blockquote>([\s\S]*?)<\/blockquote>/);
     return {
@@ -138,7 +151,9 @@ const posts = fs
       date: meta.date || slug.slice(0, 10),
       book: meta.book || "",
       bookAuthor: meta.bookAuthor || "",
+      category: meta.category || "",
       tags: meta.tags || [],
+      points: meta.points || [],
       draft: meta.draft || "",
       quote: meta.quote || (q ? strip(q[1]) : ""),
       summary: meta.summary || plain.slice(0, 100) + (plain.length > 100 ? "…" : ""),
@@ -154,82 +169,99 @@ const posts = fs
 posts.forEach((p, i) => (p.issue = posts.length - i)); // 最早一篇为第 1 期
 
 fs.rmSync(outDir, { recursive: true, force: true });
-fs.mkdirSync(path.join(outDir, "posts"), { recursive: true });
+for (const d of ["posts", "category"]) fs.mkdirSync(path.join(outDir, d), { recursive: true });
 buildFonts();
 if (fs.existsSync(path.join(root, "CNAME"))) fs.copyFileSync(path.join(root, "CNAME"), path.join(outDir, "CNAME"));
 for (const f of ["style.css", "main.js"]) fs.copyFileSync(path.join(root, "src", f), path.join(outDir, f));
 
-const url = (p) => `${base}/posts/${p.slug}.html`;
 const bookName = (p) => (p.book ? `《${esc(p.book)}》` : "");
-const tagHtml = (tags) => tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+const catLink = (p) => (p.category && catSlug(p.category) ? `<a href="${catUrl(catSlug(p.category))}">${esc(p.category)}</a>` : "");
+const pointsList = (p) =>
+  (p.points.length ? p.points : p.toc.filter((t) => t.level === 3).slice(0, 6).map((t) => t.text))
+    .map((t) => `<li>${esc(t)}</li>`)
+    .join("");
+
+// 往期列表(首页 / 往期页 / 栏目页共用)
+function listHtml(list) {
+  return `<div class="list">
+${list
+  .map(
+    (p) => `  <article class="row reveal">
+    <a class="press" href="${url(p)}">
+      <div class="row-meta"><span class="num">${no(p.issue)}</span><span>${esc(cnDate(p.date, false))}</span>${p.category ? `<span class="cat">${esc(p.category)}</span>` : ""}</div>
+      <div class="row-main">
+        <h3 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h3>
+        <div class="row-book">${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)}` : ""}<span>约 ${p.minutes} 分钟</span></div>
+        <p>${esc(p.summary)}</p>
+      </div>
+      ${cover(p, "mini")}
+    </a>
+  </article>`
+  )
+  .join("\n")}
+</div>`;
+}
 
 // ---------- 首页 ----------
 const latest = posts[0];
 const today = latest ? latest.date : new Date().toISOString().slice(0, 10);
 const masthead = `<header class="masthead">
-  <div class="ears">
-    <div class="ear"><b>今日书目</b><span>${latest ? bookName(latest) || esc(latest.title) : "—"}</span></div>
-    <div class="plate">
-      <h1 class="nameplate">${esc(config.title)}</h1>
-      <div class="plate-en">${esc(config.subtitle)}</div>
-    </div>
-    <div class="ear"><b>本期阅读</b><span>${latest ? `约 ${latest.minutes} 分钟` : "—"}</span></div>
-  </div>
-  <div class="dateline">
-    <span>${latest ? no(latest.issue) : "No.000"}</span>
+  <div class="utility">
     <span>${esc(cnDate(today))}</span>
-    <span class="wide">${esc(config.description)}</span>
-    <span>定价 零元</span>
+    <span class="u-mid">${latest ? `今日书目 ${bookName(latest) || esc(latest.title)}` : ""}</span>
+    <span class="num">${latest ? no(latest.issue) : "No.000"}</span>
+  </div>
+  <div class="plate">
+    <h1 class="nameplate">${esc(config.title)}</h1>
+    <div class="plate-en">${esc(config.subtitle)}</div>
   </div>
 </header>`;
 
 const front = latest
   ? `<section class="front">
+  <aside class="brief reveal">
+    <h2 class="col-head">要点速览</h2>
+    <ol class="brief-list">${pointsList(latest)}</ol>
+    <a class="brief-more" href="${url(latest)}">阅读全文 →</a>
+  </aside>
   <div class="lead-head reveal">
-    <div class="kicker"><span class="dot"></span>头版 · 今日精选</div>
+    <div class="kicker">头版${latest.category ? ` · ${esc(latest.category)}` : ""}</div>
     <a class="press" href="${url(latest)}"><h2 class="headline" style="view-transition-name:title-${latest.issue}">${esc(latest.title)}</h2></a>
     <p class="standfirst">${esc(latest.summary)}</p>
-    <div class="byline"><span>文 / ${esc(config.author)}</span><span>读${bookName(latest)}</span><span>约 ${latest.minutes} 分钟</span></div>
+    <div class="byline"><span>${esc(config.author)}</span><span>读${bookName(latest)}</span><span>约 ${latest.minutes} 分钟阅读</span></div>
+  </div>
+  <div class="lead-body reveal">
+    <div class="excerpt prose${latest.nodrop ? " nodrop" : ""}">${latest.excerpt}</div>
+    <a class="cta press" href="${url(latest)}">继续阅读全文<i>→</i></a>
   </div>
   <aside class="side reveal">
     <a class="press tilt" href="${url(latest)}">${cover(latest)}</a>
-    <div class="side-info">
-      <div class="side-book"><b>${bookName(latest) || esc(latest.title)}</b>${latest.bookAuthor ? `<span>${esc(latest.bookAuthor)} 著</span>` : ""}</div>
-      ${latest.quote ? `<blockquote class="side-quote">${esc(latest.quote)}</blockquote>` : ""}
-      <div class="tags">${tagHtml(latest.tags)}</div>
-    </div>
+    <div class="side-book"><b>${bookName(latest) || esc(latest.title)}</b>${latest.bookAuthor ? `<span>${esc(latest.bookAuthor)} 著</span>` : ""}</div>
+    ${latest.quote ? `<blockquote class="side-quote">${esc(latest.quote)}</blockquote>` : ""}
   </aside>
-  <div class="lead-body reveal">
-    <div class="excerpt prose${latest.nodrop ? " nodrop" : ""}">${latest.excerpt}</div>
-    <a class="cta press" href="${url(latest)}">续读全文<i>→</i></a>
-  </div>
 </section>`
-  : `<p class="empty">还没有文章。运行 <code>npm run new</code> 写第一篇吧。</p>`;
+  : `<p class="empty">第一期即将出版。</p>`;
 
-const rest = posts.slice(1);
+const rest = posts.slice(1, 11);
 const archive = rest.length
-  ? `<section class="archive">
-  <h3 class="section-label"><span>往期回顾</span></h3>
-  <div class="columns">
-${rest
-  .map(
-    (p) => `    <article class="item reveal">
-      <a class="press" href="${url(p)}">
-        ${cover(p, "mini")}
-        <div class="item-text">
-          <div class="item-no">${no(p.issue)} · ${esc(p.date)}</div>
-          <h4 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h4>
-          <div class="item-book">${bookName(p)}${p.bookAuthor ? " " + esc(p.bookAuthor) : ""}</div>
-          <p>${esc(p.summary)}</p>
-        </div>
-      </a>
-    </article>`
-  )
-  .join("\n")}
-  </div>
-</section>`
+  ? `<section class="more"><h2 class="sec-head"><span>往期精选</span><a href="${base}/archive.html">全部往期 →</a></h2>${listHtml(rest)}</section>`
   : "";
-fs.writeFileSync(path.join(outDir, "index.html"), layout({ title: `${config.title} · ${config.description}`, content: masthead + front + archive, home: true }));
+fs.writeFileSync(
+  path.join(outDir, "index.html"),
+  layout({ title: `${config.title} · ${config.description}`, content: masthead + "<!--SECTIONS-->" + front + archive, page: "is-home", active: "home" })
+);
+
+// ---------- 往期 & 栏目页 ----------
+function indexPage(file, heading, sub, list, active) {
+  const content = `<header class="page-head reveal"><div class="kicker">${esc(sub)}</div><h1>${esc(heading)}</h1></header>
+${list.length ? listHtml(list) : `<p class="empty">本栏目即将上线，敬请期待。</p>`}`;
+  fs.writeFileSync(path.join(outDir, file), layout({ title: `${heading} · ${config.title}`, content, page: "is-inner", active }));
+}
+indexPage("archive.html", "往期", `共 ${posts.length} 期`, posts, "archive");
+for (const [slug, name] of CATS) {
+  const list = posts.filter((p) => p.category === name);
+  indexPage(`category/${slug}.html`, name, `栏目 · ${list.length} 期`, list, slug);
+}
 
 // ---------- 文章页 ----------
 posts.forEach((p, i) => {
@@ -253,21 +285,23 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
   <span class="fab-text"><small>目录</small><span class="fab-cur">导读</span></span>
 </button>`
     : "";
+  const points = pointsList(p);
   const content = `<div class="post-layout${hasToc ? " has-toc" : ""}">
 <article class="post">
   <header class="post-head">
-    <div class="kicker"><span class="dot"></span>${no(p.issue)} · ${esc(cnDate(p.date))}</div>
+    <div class="kicker">${catLink(p) || "全书精华"}<span class="kicker-sep"></span><span class="num">${no(p.issue)}</span></div>
     <h1 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h1>
     <p class="standfirst">${esc(p.summary)}</p>
+    <div class="byline"><span>${esc(config.author)}</span><span>${esc(cnDate(p.date))}</span><span>约 ${p.minutes} 分钟阅读</span></div>
     <div class="bookstrip">
       ${cover(p, "small")}
       <div class="bookstrip-info">
         <span class="label">本期书目</span>
         <b>${bookName(p) || esc(p.title)}</b>
         ${p.bookAuthor ? `<span>${esc(p.bookAuthor)} 著</span>` : ""}
-        <span class="meta">阅读约 ${p.minutes} 分钟 ${tagHtml(p.tags)}</span>
       </div>
     </div>
+    ${points ? `<section class="keypoints"><h2>要点速览</h2><ol>${points}</ol></section>` : ""}
   </header>
   <div class="prose${p.nodrop ? " nodrop" : ""}">${p.html}</div>
   <div class="endmark" aria-hidden="true">■</div>
@@ -275,7 +309,10 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
 ${tocHtml}
 </div>
 ${nav}`;
-  fs.writeFileSync(path.join(outDir, "posts", `${p.slug}.html`), layout({ title: `${p.title} · ${config.title}`, content, desc: p.summary }));
+  fs.writeFileSync(
+    path.join(outDir, "posts", `${p.slug}.html`),
+    layout({ title: `${p.title} · ${config.title}`, content, desc: p.summary, page: "is-inner is-post", active: catSlug(p.category) || "" })
+  );
 });
 
 // ---------- 关于页 ----------
@@ -285,7 +322,8 @@ fs.writeFileSync(
   path.join(outDir, "about.html"),
   layout({
     title: `关于 · ${config.title}`,
-    content: `<article class="post"><header class="post-head"><div class="kicker"><span class="dot"></span>ABOUT</div><h1>关于本刊</h1></header><div class="prose">${about}</div><div class="endmark" aria-hidden="true">■</div></article>`,
+    content: `<div class="post-layout"><article class="post"><header class="post-head"><div class="kicker">ABOUT</div><h1>关于本刊</h1></header><div class="prose">${about}</div><div class="endmark" aria-hidden="true">■</div></article></div>`,
+    page: "is-inner",
   })
 );
 
