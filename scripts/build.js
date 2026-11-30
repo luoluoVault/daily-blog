@@ -70,29 +70,17 @@ function buildFonts() {
   fs.writeFileSync(path.join(outDir, "fonts.css"), css);
 }
 
-// ---------- 书封:根据书名生成一张极简书封 ----------
-// 每本书一个专属深色:牛津蓝 / 波尔多红 / 英国赛车绿 / 石墨 / 茄紫 / 石油蓝 / 干邑棕
-const PALETTE = ["#14284b", "#5b1a24", "#173f2f", "#26272b", "#3a2440", "#134452", "#5a3a22"];
+// ---------- 书封:根据书名生成一张素色书封 ----------
+// 低饱和的素雅色:岩灰蓝 / 鼠尾草绿 / 灰玫瑰 / 石墨 / 雾蓝 / 橄榄灰 / 烟紫
+const PALETTE = ["#3e4a5c", "#55665a", "#7a5f63", "#3b3b40", "#5d6b7a", "#6a6a58", "#5e5468"];
 function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; }
 const bookColor = (p) => p.color || PALETTE[hash(p.book || p.title) % PALETTE.length];
-function coverFace(p) {
-  const name = p.book || p.title;
-  return `<div class="cover-in"><span class="cover-title">${esc(name)}</span>${p.bookAuthor ? `<span class="cover-author">${esc(p.bookAuthor)}</span>` : ""}<span class="cover-mark">每日一书 · ${no(p.issue)}</span></div>`;
-}
-// 平面小书封(列表用)
 function cover(p, cls = "") {
-  return `<div class="cover ${cls}" style="--c-bg:${bookColor(p)};--len:${[...(p.book || p.title)].length};view-transition-name:cover-${p.issue}" aria-hidden="true">${coverFace(p)}</div>`;
+  const name = p.book || p.title;
+  return `<div class="cover ${cls}" style="--c-bg:${bookColor(p)};--len:${[...name].length};view-transition-name:cover-${p.issue}" aria-hidden="true">
+  <div class="cover-in"><span class="cover-title">${esc(name)}</span>${p.bookAuthor ? `<span class="cover-author">${esc(p.bookAuthor)}</span>` : ""}</div>
+</div>`;
 }
-// 3D 立体书(封面区用)
-function book3d(p) {
-  return `<div class="book3d" style="--c-bg:${bookColor(p)};--len:${[...(p.book || p.title)].length}" aria-hidden="true"><div class="cover">${coverFace(p)}</div></div>`;
-}
-const chapters = (p) => p.toc.filter((t) => t.level === 3).length || p.toc.length;
-const stats = (p) => `<dl class="stats">
-        <div><dt>章节</dt><dd class="num">${chapters(p)}</dd></div>
-        <div><dt>阅读</dt><dd class="num">${p.minutes}<small>分钟</small></dd></div>
-        <div><dt>要点</dt><dd class="num">${p.points.length || Math.min(6, chapters(p))}</dd></div>
-      </dl>`;
 
 // 静态资源加版本号(按内容哈希),改了样式后浏览器会立刻拿到新文件,不再用旧缓存
 const ver = (f) => crypto.createHash("md5").update(fs.readFileSync(path.join(root, "src", f))).digest("hex").slice(0, 8);
@@ -225,60 +213,41 @@ ${list
 const latest = posts[0];
 const today = latest ? latest.date : new Date().toISOString().slice(0, 10);
 const masthead = `<header class="masthead">
-  <div class="utility">
-    <span>${esc(cnDate(today))}</span>
-    <span class="u-mid greet" data-book="${latest ? bookName(latest) : ""}">${latest ? `今日书目 ${bookName(latest) || esc(latest.title)}` : ""}</span>
-    <span class="num">${latest ? no(latest.issue) : "No.000"}</span>
-  </div>
   <div class="plate">
-    <span class="ear num">VOL. I</span>
-    <div class="plate-c">
-      <h1 class="nameplate">${esc(config.title)}</h1>
-      <div class="plate-en">${esc(config.subtitle)}</div>
-    </div>
-    <span class="ear num">${latest ? no(latest.issue) : ""}</span>
+    <h1 class="nameplate">${esc(config.title)}</h1>
+    <div class="plate-en">The Daily Book</div>
+  </div>
+  <div class="dateline">
+    <span>${esc(cnDate(today))}</span>
+    <span class="greet" data-book="${latest ? bookName(latest) : ""}"></span>
+    <span class="num">${latest ? no(latest.issue) : ""}</span>
   </div>
 </header>`;
 
-const tickerItems = latest ? (latest.points.length ? latest.points : latest.toc.filter((t) => t.level === 3).map((t) => t.text)).map((t) => `<span>${esc(t)}</span>`).join("") : "";
-const ticker = tickerItems
-  ? `<div class="ticker full" aria-label="今日要点"><div class="ticker-label"><i></i>今日要点</div><div class="ticker-track"><div class="ticker-move">${tickerItems}${tickerItems.replace(/<span>/g, '<span aria-hidden="true">')}</div></div></div>`
-  : "";
-
-const hero = latest
-  ? `<section class="hero full" style="--book:${bookColor(latest)}">
-  <div class="hero-num num" aria-hidden="true">${String(latest.issue).padStart(3, "0")}</div>
-  <div class="hero-in">
-    <a class="hero-book tilt press" style="view-transition-name:cover-${latest.issue}" href="${url(latest)}">${book3d(latest)}</a>
-    <div class="hero-text">
-      <div class="hero-kicker">今日头版${latest.category ? ` · ${esc(latest.category)}` : ""}</div>
-      <a href="${url(latest)}"><h2 class="hero-title" style="view-transition-name:title-${latest.issue}">${esc(latest.title)}</h2></a>
-      <p class="hero-dek">${esc(latest.summary)}</p>
-      ${stats(latest)}
-      <a class="hero-cta press" href="${url(latest)}">开始阅读<span>${bookName(latest)}</span><i>→</i></a>
-    </div>
-  </div>
-</section>`
-  : `<p class="empty">第一期即将出版。</p>`;
-
 const front = latest
-  ? `<section class="front">
-  <aside class="brief reveal">
-    <h2 class="col-head">要点速览</h2>
-    <ol class="brief-list">${pointsList(latest)}</ol>
-  </aside>
-  <div class="lead-body reveal">
-    <h2 class="col-head">导读</h2>
-    <div class="excerpt prose${latest.nodrop ? " nodrop" : ""}">${latest.excerpt}</div>
-    <a class="cta press" href="${url(latest)}">继续阅读全文<i>→</i></a>
+  ? `<section class="story reveal">
+  <a class="story-cover press" href="${url(latest)}">${cover(latest)}</a>
+  <div class="story-text">
+    <div class="kicker">今日${latest.category ? ` · ${esc(latest.category)}` : ""}</div>
+    <a href="${url(latest)}"><h2 class="story-title" style="view-transition-name:title-${latest.issue}">${esc(latest.title)}</h2></a>
+    <p class="dek">${esc(latest.summary)}</p>
+    <div class="meta">${bookName(latest)}${latest.bookAuthor ? ` ${esc(latest.bookAuthor)} 著` : ""}<span>约 ${latest.minutes} 分钟</span></div>
+    <a class="read press" href="${url(latest)}">阅读全文</a>
   </div>
-  <aside class="side reveal">
-    <h2 class="col-head">本期金句</h2>
-    ${latest.quote ? `<blockquote class="side-quote">${esc(latest.quote)}</blockquote>` : ""}
-    <div class="side-book"><b>${bookName(latest) || esc(latest.title)}</b>${latest.bookAuthor ? `<span>${esc(latest.bookAuthor)} 著</span>` : ""}</div>
-  </aside>
-</section>`
-  : "";
+</section>
+<section class="today">
+  <div class="today-points reveal">
+    <h3 class="label">要点</h3>
+    <ol class="points">${pointsList(latest)}</ol>
+  </div>
+  <div class="today-excerpt reveal">
+    <h3 class="label">导读</h3>
+    <div class="excerpt prose${latest.nodrop ? " nodrop" : ""}">${latest.excerpt}</div>
+    <a class="more-link" href="${url(latest)}">继续阅读</a>
+  </div>
+</section>
+${latest.quote ? `<figure class="quote reveal"><blockquote>${esc(latest.quote)}</blockquote><figcaption>${bookName(latest)}</figcaption></figure>` : ""}`
+  : `<p class="empty">第一期即将出版。</p>`;
 
 const rest = posts.slice(1, 11);
 const archive = rest.length
@@ -286,7 +255,7 @@ const archive = rest.length
   : "";
 fs.writeFileSync(
   path.join(outDir, "index.html"),
-  layout({ title: `${config.title} · ${config.description}`, content: masthead + "<!--SECTIONS-->" + ticker + hero + front + archive, page: "is-home", active: "home" })
+  layout({ title: `${config.title} · ${config.description}`, content: masthead + "<!--SECTIONS-->" + front + archive, page: "is-home", active: "home" })
 );
 
 // ---------- 往期 & 栏目页 ----------
@@ -324,30 +293,18 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
 </button>`
     : "";
   const points = pointsList(p);
-  const content = `<header class="hero hero-post full" style="--book:${bookColor(p)}">
-  <div class="hero-num num" aria-hidden="true">${String(p.issue).padStart(3, "0")}</div>
-  <div class="hero-in">
-    <div class="hero-book tilt" style="view-transition-name:cover-${p.issue}">${book3d(p)}</div>
-    <div class="hero-text">
-      <div class="hero-kicker">${catLink(p) || "全书精华"}<span class="num">${no(p.issue)}</span></div>
-      <h1 class="hero-title" style="view-transition-name:title-${p.issue}">${esc(p.title)}</h1>
-      <p class="hero-dek">${esc(p.summary)}</p>
-      ${stats(p)}
-    </div>
-  </div>
-</header>
-<div class="post-layout${hasToc ? " has-toc" : ""}">
+  const content = `<div class="post-layout${hasToc ? " has-toc" : ""}">
 <article class="post">
-  <div class="post-head">
-    <dl class="credits">
-      <div><dt>本期书目</dt><dd>${bookName(p) || esc(p.title)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}</dd></div>
-      <div><dt>撰文</dt><dd>${esc(config.author)}</dd></div>
-      <div><dt>出版</dt><dd>${esc(cnDate(p.date))}</dd></div>
-    </dl>
-    ${points ? `<section class="keypoints"><h2>要点速览</h2><ol>${points}</ol></section>` : ""}
-  </div>
+  <header class="post-head">
+    ${cover(p, "small")}
+    <div class="kicker">${catLink(p) || "全书精华"}<span class="num">${no(p.issue)}</span></div>
+    <h1 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h1>
+    <p class="dek">${esc(p.summary)}</p>
+    <div class="meta">${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}<span>${esc(cnDate(p.date, false))}</span><span>约 ${p.minutes} 分钟</span></div>
+  </header>
+  ${points ? `<section class="keypoints"><h2 class="label">要点</h2><ol class="points">${points}</ol></section>` : ""}
   <div class="prose${p.nodrop ? " nodrop" : ""}">${p.html}</div>
-  <div class="endmark" aria-hidden="true">■</div>
+  <div class="endmark">— 完 —</div>
 </article>
 ${tocHtml}
 </div>
@@ -365,7 +322,7 @@ fs.writeFileSync(
   path.join(outDir, "about.html"),
   layout({
     title: `关于 · ${config.title}`,
-    content: `<div class="post-layout"><article class="post"><header class="post-head"><div class="kicker">ABOUT</div><h1>关于本刊</h1></header><div class="prose">${about}</div><div class="endmark" aria-hidden="true">■</div></article></div>`,
+    content: `<div class="post-layout"><article class="post"><header class="post-head"><div class="kicker">ABOUT</div><h1>关于本刊</h1></header><div class="prose">${about}</div><div class="endmark">— 完 —</div></article></div>`,
     page: "is-inner",
   })
 );
