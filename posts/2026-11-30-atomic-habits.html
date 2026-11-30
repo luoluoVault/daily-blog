@@ -40,12 +40,24 @@ summary: 全书 20 章逐章精读。一套“提示—渴望—反应—奖励�
 </figure>
 
 <div class="laws">
-  <div class="law"><span class="law-no">I</span><small>提示 · Cue</small><b>让它显而易见</b><span class="law-inv">反之：让它无从察觉</span></div>
-  <div class="law"><span class="law-no">II</span><small>渴望 · Craving</small><b>让它有吸引力</b><span class="law-inv">反之：让它缺乏吸引力</span></div>
-  <div class="law"><span class="law-no">III</span><small>反应 · Response</small><b>让它简便易行</b><span class="law-inv">反之：让它难以施行</span></div>
-  <div class="law"><span class="law-no">IV</span><small>奖励 · Reward</small><b>让它令人愉悦</b><span class="law-inv">反之：让它令人不快</span></div>
+  <button type="button" class="law flip" aria-label="让它显而易见，轻点翻面">
+    <span class="face"><span class="law-no">I</span><small>提示 · Cue</small><b>让它显而易见</b><span class="law-inv">轻点查看反面 ↻</span></span>
+    <span class="face back"><small>戒除坏习惯 · Inversion</small><b>让它无从察觉</b><span class="law-inv">详见第 4～7 章</span></span>
+  </button>
+  <button type="button" class="law flip" aria-label="让它有吸引力，轻点翻面">
+    <span class="face"><span class="law-no">II</span><small>渴望 · Craving</small><b>让它有吸引力</b><span class="law-inv">轻点查看反面 ↻</span></span>
+    <span class="face back"><small>戒除坏习惯 · Inversion</small><b>让它缺乏吸引力</b><span class="law-inv">详见第 8～10 章</span></span>
+  </button>
+  <button type="button" class="law flip" aria-label="让它简便易行，轻点翻面">
+    <span class="face"><span class="law-no">III</span><small>反应 · Response</small><b>让它简便易行</b><span class="law-inv">轻点查看反面 ↻</span></span>
+    <span class="face back"><small>戒除坏习惯 · Inversion</small><b>让它难以施行</b><span class="law-inv">详见第 11～14 章</span></span>
+  </button>
+  <button type="button" class="law flip" aria-label="让它令人愉悦，轻点翻面">
+    <span class="face"><span class="law-no">IV</span><small>奖励 · Reward</small><b>让它令人愉悦</b><span class="law-inv">轻点查看反面 ↻</span></span>
+    <span class="face back"><small>戒除坏习惯 · Inversion</small><b>让它令人不快</b><span class="law-inv">详见第 15～17 章</span></span>
+  </button>
 </div>
-<p>这四张卡片就是整本书的骨架。下面二十章，都是在给这四格填内容。</p>
+<p>这四张卡片就是整本书的骨架，轻点可以翻到“反过来怎么戒掉坏习惯”。下面二十章，都是在给这四格填内容。</p>
 
 <!-- ================= 第一部分 ================= -->
 <section class="part">
@@ -59,9 +71,15 @@ summary: 全书 20 章逐章精读。一套“提示—渴望—反应—奖励�
 
 <p class="thesis">习惯是自我提升的复利。微小的改变在短期内看不出差别，时间拉长后，差距惊人。</p>
 
-<figure class="numbers">
-  <div><b>37.78</b><span>每天进步 1%<br>1.01 的 365 次方</span></div>
-  <div><b>0.03</b><span>每天退步 1%<br>0.99 的 365 次方</span></div>
+<figure class="compound" data-rate="1" data-days="365">
+  <div class="cp-top">
+    <div class="cp-out"><b class="cp-val">37.78</b><span class="cp-unit">倍</span></div>
+    <div class="cp-formula"><span class="cp-base">1.01</span> 的 <span class="cp-pow">365</span> 次方</div>
+  </div>
+  <svg class="cp-chart" viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><line class="cp-one" x1="0" x2="300"/><path class="cp-line"/></svg>
+  <label class="cp-ctl"><span>每天变化</span><input type="range" class="cp-r" min="-3" max="3" step="0.1" value="1" aria-label="每天变化的百分比"><output class="cp-rate">+1.0%</output></label>
+  <label class="cp-ctl"><span>持续天数</span><input type="range" class="cp-d" min="1" max="365" step="1" value="365" aria-label="持续天数"><output class="cp-days">365 天</output></label>
+  <figcaption>拖动滑块：每天好 1%，一年后约 37.78 倍；每天差 1%，一年后只剩 0.03。</figcaption>
 </figure>
 
 <aside class="case">
@@ -208,10 +226,10 @@ summary: 全书 20 章逐章精读。一套“提示—渴望—反应—奖励�
   <figcaption>约 250 名受试者分成三组。区别只在于：第三组写下了“下周，我将于某天某时在某地进行至少 20 分钟的剧烈运动”。</figcaption>
 </figure>
 
-<div class="formula">
+<div class="formula fill" data-key="intention">
   <div class="formula-label">执行意图 <em>Implementation Intention</em></div>
-  <p>我将于 <i>时间</i> 在 <i>地点</i> 做 <i>行为</i>。</p>
-  <small>例：我将于每天早上 7 点在厨房冥想一分钟。</small>
+  <p>我将于 <input class="slot" placeholder="时间" aria-label="时间"> 在 <input class="slot" placeholder="地点" aria-label="地点"> 做 <input class="slot" placeholder="行为" aria-label="行为">。</p>
+  <small>例：我将于每天早上 7 点在厨房冥想一分钟。<br>试着写下你自己的版本，只保存在这台设备上。</small>
 </div>
 
 <p>新的一周、新的一个月、生日，这类“新起点”往往能让人更有动力开始一件事。</p>
@@ -419,15 +437,25 @@ summary: 全书 20 章逐章精读。一套“提示—渴望—反应—奖励�
   <div class="formula-label">两分钟法则 <em>Two-Minute Rule</em></div>
   <p>开始一个新习惯时，它应该能在 <i>两分钟</i> 内完成。</p>
 </div>
-<table class="shrink">
-<thead><tr><th>原本的习惯</th><th>两分钟版本</th></tr></thead>
-<tbody>
-<tr><td>每晚睡前读书</td><td>读一页书</td></tr>
-<tr><td>做 30 分钟瑜伽</td><td>铺好瑜伽垫</td></tr>
-<tr><td>每天跑步 5 公里</td><td>系好跑鞋的鞋带</td></tr>
-<tr><td>整理整个房间</td><td>叠一件衣服</td></tr>
-</tbody>
-</table>
+<div class="flips">
+  <button type="button" class="flip mini-flip" aria-label="每晚睡前读书，轻点查看两分钟版本">
+    <span class="face"><small>原本的习惯</small><b>每晚睡前读书</b></span>
+    <span class="face back"><small>两分钟版本</small><b>读一页书</b></span>
+  </button>
+  <button type="button" class="flip mini-flip" aria-label="做 30 分钟瑜伽，轻点查看两分钟版本">
+    <span class="face"><small>原本的习惯</small><b>做 30 分钟瑜伽</b></span>
+    <span class="face back"><small>两分钟版本</small><b>铺好瑜伽垫</b></span>
+  </button>
+  <button type="button" class="flip mini-flip" aria-label="每天跑步 5 公里，轻点查看两分钟版本">
+    <span class="face"><small>原本的习惯</small><b>每天跑步 5 公里</b></span>
+    <span class="face back"><small>两分钟版本</small><b>系好跑鞋的鞋带</b></span>
+  </button>
+  <button type="button" class="flip mini-flip" aria-label="整理整个房间，轻点查看两分钟版本">
+    <span class="face"><small>原本的习惯</small><b>整理整个房间</b></span>
+    <span class="face back"><small>两分钟版本</small><b>叠一件衣服</b></span>
+  </button>
+</div>
+<p class="hint">轻点卡片，看看它的两分钟版本。</p>
 
 <aside class="case">
 <div class="case-label">关键案例 <em>Case</em></div>
@@ -497,7 +525,10 @@ summary: 全书 20 章逐章精读。一套“提示—渴望—反应—奖励�
 <div class="case-label">关键案例 <em>Case</em></div>
 <h4>回形针策略</h4>
 <p>1993 年，加拿大一家银行的年轻股票经纪人特伦特·迪尔斯米德，在桌上放了两个罐子：一个装满 120 个回形针，一个是空的。每打一个推销电话，就把一个回形针移到空罐，直到全部移完。18 个月后，他为公司带来了约 500 万美元的业务。</p>
-<div class="clips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="clipjar">
+  <div class="clips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="clip-ctl"><button type="button" class="clip-btn">打一个电话</button><span class="clip-count">0 / 12</span></div>
+</div>
 </aside>
 
 <p><strong>习惯追踪</strong>同时满足了三条定律：记录本身是提示（显而易见），看到进展是激励（有吸引力），打钩这个动作本身就是满足（令人愉悦）。富兰克林年轻时随身带着小本子追踪 13 种美德；喜剧演员杰瑞·宋飞的建议是每天写笑话，在日历上打叉，“别让链条断掉”。</p>
@@ -635,6 +666,14 @@ summary: 全书 20 章逐章精读。一套“提示—渴望—反应—奖励�
     <li><b>写下习惯叠加。</b>“做完 <i>一件每天必做的事</i> 之后，我将 <i>两分钟版本的新习惯</i>。”</li>
     <li><b>放一张追踪表。</b>每完成一次就打一个钩。记住：永不错过两次。</li>
   </ol>
+</div>
+
+<div class="tracker" data-key="habit" data-days="21">
+  <div class="tracker-label">21 天习惯追踪 <em>Habit Tracker</em></div>
+  <input class="tr-name" placeholder="写下你的两分钟习惯，例如：读一页书" aria-label="你的习惯">
+  <div class="tr-grid" role="group" aria-label="每日打卡"></div>
+  <div class="tr-foot"><span class="tr-stat"></span><button type="button" class="tr-reset">重新开始</button></div>
+  <p class="tr-note"></p>
 </div>
 
 <p class="endnote">本文由 AI 依据原书整理，案例与数据以原书为准。若某一章让你特别有共鸣，建议找原书读那一章。</p>

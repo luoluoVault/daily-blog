@@ -176,11 +176,177 @@
 
 // 文章里的图表:滚动到时再"生长"出来
 (function () {
-  var figs = [].slice.call(document.querySelectorAll(".bars, .chart, .clips"));
+  var figs = [].slice.call(document.querySelectorAll(".bars, .chart, .rings, .reframe, .timeline"));
   if (!figs.length) return;
   if (!("IntersectionObserver" in window)) { document.documentElement.classList.add("no-io"); return; }
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { rootMargin: "0px 0px -12% 0px" });
   figs.forEach(function (f) { io.observe(f); });
+})();
+
+// ========== 文章交互组件 ==========
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var page = location.pathname;
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(page + "|" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(page + "|" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  function onView(els, fn, once) {
+    if (!els.length) return;
+    if (!("IntersectionObserver" in window)) { els.forEach(function (el) { fn(el, true); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { fn(e.target, e.isIntersecting); if (once !== false && e.isIntersecting) io.unobserve(e.target); });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    els.forEach(function (el) { io.observe(el); });
+  }
+  var $$ = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
+
+  // 1. 数字滚动:从 0 计到目标值
+  onView($$(".numbers b, .delta b, .brow .v"), function (el, vis) {
+    if (!vis || reduce) return;
+    var text = el.textContent, m = text.match(/\d+(?:\.\d+)?/);
+    if (!m) return;
+    var target = parseFloat(m[0]), dec = (m[0].split(".")[1] || "").length;
+    var pre = text.slice(0, m.index), post = text.slice(m.index + m[0].length), t0 = null;
+    function step(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = pre + (target * e).toFixed(dec) + post;
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+
+  // 2. 复利计算器
+  $$(".compound").forEach(function (box) {
+    var r = box.querySelector(".cp-r"), d = box.querySelector(".cp-d");
+    var val = box.querySelector(".cp-val"), base = box.querySelector(".cp-base"), pow = box.querySelector(".cp-pow");
+    var orate = box.querySelector(".cp-rate"), odays = box.querySelector(".cp-days");
+    var line = box.querySelector(".cp-line"), one = box.querySelector(".cp-one");
+    function fmt(x) {
+      if (x >= 1e6) return x.toExponential(2).replace("e+", "×10^");
+      if (x >= 1000) return Math.round(x).toLocaleString("en-US");
+      if (x >= 0.01) return x.toFixed(2);
+      return x.toPrecision(2);
+    }
+    function fill(input) { input.style.setProperty("--p", ((input.value - input.min) / (input.max - input.min)) * 100 + "%"); }
+    function draw() {
+      var rate = parseFloat(r.value) / 100, days = parseInt(d.value, 10);
+      var f = Math.pow(1 + rate, days);
+      val.textContent = fmt(f);
+      base.textContent = (1 + rate).toFixed(3).replace(/0$/, "");
+      pow.textContent = days;
+      orate.textContent = (rate >= 0 ? "+" : "−") + Math.abs(rate * 100).toFixed(1) + "%";
+      odays.textContent = days + " 天";
+      box.classList.toggle("down", f < 1);
+      var max = Math.max(f, 1) * 1.08, pts = [], n = 80;
+      for (var i = 0; i <= n; i++) {
+        var y = Math.pow(1 + rate, (days * i) / n);
+        pts.push((i / n * 300).toFixed(1) + "," + (110 - (y / max) * 110).toFixed(1));
+      }
+      line.setAttribute("d", "M" + pts.join(" L"));
+      var y1 = (110 - (1 / max) * 110).toFixed(1);
+      one.setAttribute("y1", y1); one.setAttribute("y2", y1);
+      fill(r); fill(d);
+    }
+    r.addEventListener("input", draw);
+    d.addEventListener("input", draw);
+    draw();
+  });
+
+  // 3. 翻转卡片
+  $$(".flip").forEach(function (card) {
+    card.addEventListener("click", function () { card.classList.toggle("flipped"); });
+  });
+
+  // 4. 可填写的公式:自动加宽、保存在本机
+  $$(".formula.fill").forEach(function (box) {
+    var key = "fill:" + (box.dataset.key || ""), slots = $$(".slot", box), saved = store.get(key, []);
+    function size(s) { s.style.width = Math.max(3, (s.value || s.placeholder).length + 1.2) + "em"; }
+    slots.forEach(function (s, i) {
+      if (saved[i]) s.value = saved[i];
+      size(s);
+      s.addEventListener("input", function () { size(s); store.set(key, slots.map(function (x) { return x.value; })); });
+    });
+  });
+
+  // 5. 习惯回路:依次点亮(只在可见时运行)
+  onView($$(".loop"), function (box, vis) {
+    var lis = $$("li", box), ph = $$(".phases span", box);
+    if (!vis) { clearInterval(box._t); box._t = null; return; }
+    if (reduce || box._t) return;
+    var i = 0;
+    function tick() {
+      lis.forEach(function (li, k) { li.classList.toggle("on", k === i); });
+      ph.forEach(function (p, k) { p.classList.toggle("on", k === (i < 2 ? 0 : 1)); });
+      i = (i + 1) % lis.length;
+    }
+    tick();
+    box._t = setInterval(tick, 1300);
+  }, false);
+
+  // 6. 回形针
+  $$(".clipjar").forEach(function (jar) {
+    var clips = $$(".clips i", jar), btn = jar.querySelector(".clip-btn"), cnt = jar.querySelector(".clip-count"), n = 0;
+    btn.addEventListener("click", function () {
+      if (n >= clips.length) { clips.forEach(function (c) { c.classList.remove("moved"); }); n = 0; }
+      else { clips[n].classList.add("moved"); n++; }
+      cnt.textContent = n + " / " + clips.length;
+      btn.textContent = n >= clips.length ? "完成！再来一次" : "打一个电话";
+    });
+  });
+
+  // 7. 21 天习惯追踪(日期从第一次使用那天算起,保存在本机)
+  $$(".tracker").forEach(function (box) {
+    var key = "tracker:" + (box.dataset.key || ""), total = parseInt(box.dataset.days || "21", 10);
+    var grid = box.querySelector(".tr-grid"), name = box.querySelector(".tr-name");
+    var stat = box.querySelector(".tr-stat"), note = box.querySelector(".tr-note");
+    var DAY = 864e5;
+    function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+    function has(i) { return data.done.indexOf(i) > -1; }
+    var data = store.get(key, null) || { start: today(), done: [], name: "" };
+    name.value = data.name || "";
+    name.addEventListener("input", function () { data.name = name.value; store.set(key, data); });
+    function render(popped) {
+      var idx = Math.round((today() - data.start) / DAY);
+      grid.innerHTML = "";
+      for (var i = 0; i < total; i++) {
+        var b = document.createElement("button"), day = new Date(data.start + i * DAY), done = has(i);
+        b.type = "button";
+        b.className = "tr-day" + (done ? " done" : "") + (i === idx ? " is-today" : "") + (i > idx ? " future" : "") + (i < idx && !done ? " missed" : "") + (i === popped && !reduce ? " pop" : "");
+        b.innerHTML = "<b>" + (i + 1) + "</b>" + (day.getMonth() + 1) + "/" + day.getDate();
+        b.disabled = i > idx;
+        b.setAttribute("aria-pressed", done ? "true" : "false");
+        b.setAttribute("aria-label", "第 " + (i + 1) + " 天，" + (done ? "已完成" : "未完成"));
+        b.dataset.i = i;
+        grid.appendChild(b);
+      }
+      var streak = 0, s = has(idx) ? idx : idx - 1;
+      while (s >= 0 && has(s)) { streak++; s--; }
+      stat.textContent = "已完成 " + data.done.length + " / " + total + " 天 · 连续 " + streak + " 天";
+      var miss1 = idx >= 1 && !has(idx - 1), miss2 = idx >= 2 && !has(idx - 2);
+      if (idx >= total) note.textContent = data.done.length >= total * 0.8 ? "21 天结束了。它已经成为你的一部分。" : "21 天结束了。点“重新开始”，再来一轮。";
+      else if (data.done.length === 0) note.textContent = "从今天开始。每完成一次，点一下今天的圆圈。";
+      else if (miss1 && miss2) note.textContent = "已经错过两次了。没关系，今天就回到正轨。";
+      else if (miss1) note.textContent = "昨天错过了一次。记住：永不错过两次。";
+      else note.textContent = streak >= 3 ? "保持住。每一次，都是在为想成为的人投票。" : "";
+    }
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest(".tr-day");
+      if (!b || b.disabled) return;
+      var i = +b.dataset.i, k = data.done.indexOf(i);
+      if (k > -1) data.done.splice(k, 1); else data.done.push(i);
+      store.set(key, data);
+      render(i);
+    });
+    box.querySelector(".tr-reset").addEventListener("click", function () {
+      if (!window.confirm("清空打卡记录，从今天重新开始？")) return;
+      data = { start: today(), done: [], name: name.value };
+      store.set(key, data);
+      render();
+    });
+    render();
+  });
 })();
