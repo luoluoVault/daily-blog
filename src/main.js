@@ -391,8 +391,8 @@
   // 三类反馈,按顺序匹配(越具体越靠前)
   var TYPES = [
     ["hl", ".toc-list a, .row .press, .post-nav a"],
-    ["dim", ".qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
-    ["scale", ".opt, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
+    ["dim", ".st-play, .mt-btn.ghost, .rs-btns button[data-act=reset], .qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
+    ["scale", ".to-opts button, .rs-btns button:not([data-act=reset]), .mt-btn:not(.ghost), .seg-tabs button, .opt, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
   ];
   var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
   function typeOf(el) { for (var i = 0; i < TYPES.length; i++) if (el.matches(TYPES[i][1])) return TYPES[i][0]; }
@@ -829,6 +829,158 @@
       r.style.setProperty("--p", ((v - r.min) / (r.max - r.min)) * 100 + "%");
       if (last !== null && last !== v && navigator.vibrate) { try { navigator.vibrate(4); } catch (e) {} }
       last = v;
+    }
+    r.addEventListener("input", draw);
+    draw();
+  });
+})();
+
+// ========== 演示动画组件 ==========
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $$ = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
+  function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 6); } catch (e) {} }
+  function onView(el, fn) {
+    if (!("IntersectionObserver" in window)) { fn(); return; }
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { rootMargin: "0px 0px -15% 0px" });
+    io.observe(el);
+  }
+  function countTo(el, from, to, unit) {
+    if (reduce) { el.textContent = to + unit; return; }
+    var t0 = null;
+    (function step(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e) + unit;
+      if (k < 1) requestAnimationFrame(step);
+    })(performance.now());
+  }
+
+  // 1. 可切换数据的条形图:<figure class="bars switch"> + .seg-tabs + .brow[data-vals]
+  $$(".bars.switch").forEach(function (fig) {
+    var tabs = $$(".seg-tabs button", fig), rows = $$(".brow[data-vals]", fig), cap = fig.querySelector("figcaption");
+    var caps = cap && cap.dataset.caps ? cap.dataset.caps.split("|") : null, cur = 0;
+    var unit = fig.dataset.unit == null ? "%" : fig.dataset.unit;
+    var max = parseFloat(fig.dataset.max) || 100;
+    function show(i) {
+      tabs.forEach(function (t, k) { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      rows.forEach(function (r) {
+        var vals = r.dataset.vals.split(",").map(parseFloat), v = vals[i], old = vals[cur];
+        r.style.setProperty("--v", (v / max) * 100);
+        countTo(r.querySelector(".v"), i === cur ? v : old, v, unit);
+      });
+      if (caps) { cap.classList.remove("swap"); void cap.offsetWidth; cap.textContent = caps[i]; cap.classList.add("swap"); }
+      cur = i;
+    }
+    tabs.forEach(function (t, i) { t.addEventListener("click", function () { if (i !== cur) { haptic(); show(i); } }); });
+    show(0);
+  });
+
+  // 2. 步骤动画:<figure class="stepper"> ol > li,进入屏幕自动播放
+  $$(".stepper").forEach(function (fig) {
+    var steps = $$("ol > li", fig), bar = fig.querySelector(".st-track i"), btn = fig.querySelector(".st-play"), timer = null;
+    function at(i) {
+      steps.forEach(function (s, k) { s.classList.toggle("on", k <= i); s.classList.toggle("now", k === i); });
+      if (bar) bar.style.setProperty("--p", steps.length > 1 ? Math.max(0, i) / (steps.length - 1) : 1);
+    }
+    function play() {
+      clearInterval(timer);
+      if (reduce) { at(steps.length - 1); return; }
+      var i = 0; at(0);
+      timer = setInterval(function () {
+        i++;
+        if (i >= steps.length) { clearInterval(timer); return; }
+        at(i);
+      }, 1500);
+    }
+    at(-1);
+    if (btn) btn.addEventListener("click", play);
+    onView(fig, play);
+  });
+
+  // 3. 记忆小实验:<figure class="memtest" data-words="a,b,c" data-seconds="8">
+  $$(".memtest").forEach(function (fig) {
+    var words = fig.dataset.words.split(/[,，]/).map(function (w) { return w.trim(); }).filter(Boolean);
+    var secs = parseInt(fig.dataset.seconds || "8", 10), stage = fig.querySelector(".mt-stage"), timer = null;
+    function intro() {
+      stage.innerHTML = '<p class="mt-text">用 ' + secs + ' 秒记住接下来的 ' + words.length + ' 个词。时间一到，它们会消失。</p><button type="button" class="mt-btn">开始</button>';
+      stage.querySelector(".mt-btn").addEventListener("click", showWords);
+    }
+    function showWords() {
+      haptic();
+      stage.innerHTML = '<div class="mt-words">' + words.map(function (w) { return "<span>" + w + "</span>"; }).join("") + '</div><div class="mt-clock"><i style="animation-duration:' + secs + 's"></i><b>' + secs + '</b></div>';
+      var left = secs, b = stage.querySelector(".mt-clock b");
+      clearInterval(timer);
+      timer = setInterval(function () {
+        left--; b.textContent = left;
+        if (left <= 0) { clearInterval(timer); recall(); }
+      }, 1000);
+    }
+    function recall() {
+      haptic(10);
+      stage.innerHTML = '<p class="mt-text">词已经消失了。现在凭记忆，把你记得的写下来（用空格或逗号隔开）：</p><textarea class="mt-input" rows="2" placeholder="例如：冰箱 钢琴 ……"></textarea><button type="button" class="mt-btn">对照答案</button>';
+      var ta = stage.querySelector(".mt-input");
+      ta.focus({ preventScroll: true });
+      stage.querySelector(".mt-btn").addEventListener("click", function () { check(ta.value); });
+    }
+    function check(text) {
+      var got = 0;
+      var html = words.map(function (w) { var ok = text.indexOf(w) > -1; if (ok) got++; return '<span class="' + (ok ? "ok" : "miss") + '">' + w + "</span>"; }).join("");
+      stage.innerHTML = '<div class="mt-score"><b>' + got + " / " + words.length + '</b><span>你回想出的词</span></div><div class="mt-words result">' + html + '</div><p class="mt-text">刚才这一下“费劲地回想”，就是一次提取练习。明天再试着想一次，你会发现还记得不少。</p><button type="button" class="mt-btn ghost">再来一次</button>';
+      stage.querySelector(".mt-btn").addEventListener("click", intro);
+      haptic(got === words.length ? [8, 60, 8] : 8);
+    }
+    intro();
+  });
+
+  // 4. 取舍选择器:<div class="tradeoff"> .to-opts > button
+  $$(".tradeoff").forEach(function (box) {
+    var opts = $$(".to-opts button", box), out = box.querySelector(".to-out");
+    opts.forEach(function (o) {
+      o.addEventListener("click", function () {
+        haptic();
+        opts.forEach(function (x) { x.classList.toggle("picked", x === o); x.classList.toggle("given", x !== o); });
+        var lost = opts.filter(function (x) { return x !== o; }).map(function (x) { return "「" + x.textContent.trim() + "」"; });
+        out.innerHTML = "你选择了「<b>" + o.textContent.trim() + "</b>」，同时也放弃了 " + lost.join("、") + "。<br>这个选择的机会成本，就是其中你最舍不得的那一个。";
+        out.classList.remove("show"); void out.offsetWidth; out.classList.add("show");
+      });
+    });
+  });
+
+  // 5. 注意力残留模拟:<figure class="residue">
+  $$(".residue").forEach(function (fig) {
+    var val = fig.querySelector(".rs-val"), bar = fig.querySelector(".rs-bar"), log = fig.querySelector(".rs-log"), residue = 0;
+    function render(msg) {
+      var focus = Math.max(0, Math.round(100 - residue));
+      countTo(val, parseInt(val.textContent, 10) || 100, focus, "%");
+      bar.style.setProperty("--p", focus / 100);
+      fig.classList.toggle("low", focus < 50);
+      if (msg) { var li = document.createElement("li"); li.textContent = msg; log.insertBefore(li, log.firstChild); while (log.children.length > 3) log.lastChild.remove(); }
+    }
+    $$(".rs-btns button", fig).forEach(function (b) {
+      b.addEventListener("click", function () {
+        haptic();
+        var act = b.dataset.act;
+        if (act === "switch") { var add = Math.max(6, 22 - residue * 0.15); residue = Math.min(85, residue + add); render("切换了一次任务：上一件事还挂在心上，专注力下降。"); }
+        else if (act === "plan") { residue = residue * 0.35; render("写下了“回来从哪继续”：大脑可以放下它了，专注力回升。"); }
+        else { residue = 0; log.innerHTML = ""; render(); }
+      });
+    });
+    render();
+  });
+
+  // 6. 72 法则的翻倍时间轴
+  $$(".rule72").forEach(function (box) {
+    var r = box.querySelector(".r72-r"), marks = box.querySelector(".r72-marks"), span = parseFloat(box.dataset.span || "36");
+    if (!r || !marks) return;
+    function draw() {
+      var d = 72 / parseFloat(r.value), html = "", k = 1;
+      while (d * k <= span + 0.001 && k <= 8) {
+        var x = (d * k) / span * 100;
+        html += '<span class="r72-mark" style="left:' + x + '%;transition-delay:' + (k * 40) + 'ms"><b>×' + Math.pow(2, k) + "</b><i>" + (Math.round(d * k * 10) / 10) + " 年</i></span>";
+        k++;
+      }
+      marks.innerHTML = html || '<span class="r72-none">' + span + " 年内还翻不了一倍</span>";
     }
     r.addEventListener("input", draw);
     draw();
