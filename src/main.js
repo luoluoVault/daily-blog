@@ -815,3 +815,22 @@
     });
   });
 })();
+
+// ========== 72 法则计算器 ==========
+(function () {
+  [].forEach.call(document.querySelectorAll(".rule72"), function (box) {
+    var r = box.querySelector(".r72-r"), yrs = box.querySelector(".r72-years"), real = box.querySelector(".r72-real"), out = box.querySelector(".r72-rate");
+    var last = null;
+    function draw() {
+      var v = parseFloat(r.value), est = 72 / v, exact = Math.log(2) / Math.log(1 + v / 100);
+      yrs.textContent = est % 1 === 0 ? String(est) : est.toFixed(1);
+      real.textContent = exact.toFixed(1);
+      out.textContent = v + "%";
+      r.style.setProperty("--p", ((v - r.min) / (r.max - r.min)) * 100 + "%");
+      if (last !== null && last !== v && navigator.vibrate) { try { navigator.vibrate(4); } catch (e) {} }
+      last = v;
+    }
+    r.addEventListener("input", draw);
+    draw();
+  });
+})();
