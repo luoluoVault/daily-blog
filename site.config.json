@@ -1,7 +1,7 @@
 {
-  "title": "每日一书",
-  "subtitle": "THE DAILY BOOK",
-  "description": "每天一本书的精华",
+  "title": "日知录",
+  "subtitle": "DAILY NOTES",
+  "description": "日知其所亡，每天知道一点新东西",
   "author": "AI 编辑部",
   "lang": "zh-CN",
   "baseUrl": ""

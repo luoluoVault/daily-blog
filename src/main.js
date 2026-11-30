@@ -658,9 +658,9 @@
     x.fillText("— " + book + (author ? "  " + author : ""), 150, y + 72);
     // 刊名
     x.fillStyle = "#1d1d1d"; x.font = "700 34px " + serif;
-    x.fillText("每 日 一 书", 150, H - 150);
+    x.fillText("日 知 录", 150, H - 150);
     x.fillStyle = "#8b8b8b"; x.font = "italic 400 28px " + display;
-    x.fillText("The Daily Book", 150, H - 104);
+    x.fillText("Daily Notes", 150, H - 104);
     x.font = "400 24px -apple-system, sans-serif"; x.textAlign = "right";
     x.fillText(location.host, W - 150, H - 104);
     return c;
@@ -670,17 +670,17 @@
     var author = by ? "" : ((document.querySelector(".post .tp-author") || {}).textContent || "");
     var fonts = document.fonts ? Promise.all([
       document.fonts.load('400 60px "Noto Serif SC"', quote + book + author),
-      document.fonts.load('700 34px "Noto Serif SC"', "每日一书"),
-      document.fonts.load('italic 400 28px "Playfair Display"', "The Daily Book“")
+      document.fonts.load('700 34px "Noto Serif SC"', "日知录"),
+      document.fonts.load('italic 400 28px "Playfair Display"', "Daily Notes“")
     ]) : Promise.resolve();
     fonts.catch(function () {}).then(function () {
-      var src = by ? by : book.trim() ? "《" + book.trim() + "》" : (document.querySelector(".post h1") || {}).textContent || "每日一书";
+      var src = by ? by : book.trim() ? "《" + book.trim() + "》" : (document.querySelector(".post h1") || {}).textContent || "日知录";
       var canvas = drawCard(quote, src, author.trim());
       canvas.toBlob(function (blob) {
         var urlObj = URL.createObjectURL(blob);
         var sheet = document.createElement("div");
         sheet.className = "card-sheet";
-        sheet.innerHTML = '<div class="card-backdrop"></div><div class="card-panel" role="dialog" aria-label="金句卡片"><img alt="金句卡片"><p class="card-tip">长按图片也可以保存</p><div class="card-acts"><button type="button" class="card-share">分享</button><a class="card-save" download="每日一书-金句.png">保存图片</a><button type="button" class="card-close">完成</button></div></div>';
+        sheet.innerHTML = '<div class="card-backdrop"></div><div class="card-panel" role="dialog" aria-label="金句卡片"><img alt="金句卡片"><p class="card-tip">长按图片也可以保存</p><div class="card-acts"><button type="button" class="card-share">分享</button><a class="card-save" download="日知录-金句.png">保存图片</a><button type="button" class="card-close">完成</button></div></div>';
         sheet.querySelector("img").src = urlObj;
         sheet.querySelector(".card-save").href = urlObj;
         document.body.appendChild(sheet);
@@ -688,10 +688,10 @@
         function close() { sheet.classList.remove("show"); setTimeout(function () { sheet.remove(); URL.revokeObjectURL(urlObj); }, 500); }
         sheet.querySelector(".card-backdrop").addEventListener("click", close);
         sheet.querySelector(".card-close").addEventListener("click", close);
-        var file = new File([blob], "每日一书-金句.png", { type: "image/png" });
+        var file = new File([blob], "日知录-金句.png", { type: "image/png" });
         var shareBtn2 = sheet.querySelector(".card-share");
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          shareBtn2.addEventListener("click", function () { navigator.share({ files: [file], title: "每日一书" }).catch(function () {}); });
+          shareBtn2.addEventListener("click", function () { navigator.share({ files: [file], title: "日知录" }).catch(function () {}); });
         } else shareBtn2.remove();
       }, "image/png");
     });

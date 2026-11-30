@@ -182,7 +182,7 @@ addEventListener("pagereveal", function (e) {
 </header>
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
-  <div class="foot-plate">${esc(config.title)}<span>The Daily Book</span></div>
+  <div class="foot-plate">${esc(config.title)}<span>Daily Notes</span></div>
   <nav class="foot-nav"><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a></nav>
   <p class="colophon"><em>Est. MMXXVI</em> · ${esc(config.author)}编辑<br>正文排印 思源宋体 &amp; Playfair Display</p>
   <p>© ${new Date().getFullYear()} ${esc(config.title)}</p>
@@ -318,7 +318,7 @@ function mastheadFor(ed) {
   <div class="plate">
     <div class="plate-top"><em>Vol. I</em><span></span><em>Est. MMXXVI</em><span></span><em>No. ${ed ? String(ed.no).padStart(3, "0") : "000"}</em></div>
     <h1 class="nameplate">${esc(config.title)}</h1>
-    <div class="plate-en">The Daily Book</div>
+    <div class="plate-en">Daily Notes</div>
   </div>
   <div class="dateline">
     <span>${esc(cnDate(ed ? ed.date : new Date().toISOString().slice(0, 10)))}</span>
