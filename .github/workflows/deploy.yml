@@ -20,9 +20,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
-        env:
-          BASE_URL: /${{ github.event.repository.name }}
+      - name: Build
+        run: |
+          # 仓库根目录有 CNAME 文件(自定义域名)时站点在根路径,否则在 /仓库名 下
+          if [ -f CNAME ]; then
+            export BASE_URL=""
+            export SITE_URL="https://$(tr -d '[:space:]' < CNAME)"
+          else
+            export BASE_URL="/${{ github.event.repository.name }}"
+          fi
+          npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

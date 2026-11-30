@@ -76,6 +76,7 @@ const posts = fs
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(outDir, "posts"), { recursive: true });
+if (fs.existsSync(path.join(root, "CNAME"))) fs.copyFileSync(path.join(root, "CNAME"), path.join(outDir, "CNAME"));
 fs.copyFileSync(path.join(root, "src", "style.css"), path.join(outDir, "style.css"));
 
 const tagHtml = (tags) => tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join(" ");
