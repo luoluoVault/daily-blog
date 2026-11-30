@@ -180,3 +180,48 @@
     h.addEventListener("pointercancel", up);
   });
 })();
+
+// 问候语 / 封面视差 / 陀螺仪倾斜
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1. 按时间问候
+  var g = document.querySelector(".greet");
+  if (g) {
+    var h = new Date().getHours();
+    var w = h < 5 ? "夜深了" : h < 11 ? "早安" : h < 13 ? "午安" : h < 18 ? "下午好" : "晚上好";
+    g.textContent = w + (g.dataset.book ? "。今日书目 " + g.dataset.book : "");
+  }
+
+  if (reduce) return;
+
+  // 2. 封面区滚动视差
+  var hero = document.querySelector(".hero");
+  if (hero) {
+    var t = false;
+    var onScroll = function () {
+      t = false;
+      var y = window.scrollY;
+      if (y < hero.offsetTop + hero.offsetHeight) hero.style.setProperty("--py", String(Math.max(0, y - hero.offsetTop + 200)));
+    };
+    window.addEventListener("scroll", function () { if (!t) { t = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    onScroll();
+  }
+
+  // 3. 手机倾斜时,立体书跟着转(安卓无需授权;iOS 需要授权,这里不打扰)
+  var tilts = [].slice.call(document.querySelectorAll(".tilt"));
+  if (tilts.length && !window.matchMedia("(hover: hover)").matches && window.DeviceOrientationEvent &&
+      typeof DeviceOrientationEvent.requestPermission !== "function") {
+    var pending = null;
+    window.addEventListener("deviceorientation", function (e) {
+      if (e.gamma == null) return;
+      if (!pending) requestAnimationFrame(function () {
+        var ry = Math.max(-14, Math.min(14, pending.gamma / 2.5));
+        var rx = Math.max(-8, Math.min(8, (pending.beta - 50) / -5));
+        tilts.forEach(function (el) { el.style.setProperty("--ry", ry.toFixed(2) + "deg"); el.style.setProperty("--rx", rx.toFixed(2) + "deg"); });
+        pending = null;
+      });
+      pending = { gamma: e.gamma, beta: e.beta || 50 };
+    }, { passive: true });
+  }
+})();
