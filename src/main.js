@@ -572,3 +572,12 @@
     window.scrollTo({ top: target, behavior: reduce ? "auto" : "smooth" });
   });
 })();
+
+// ========== 离线阅读:注册 service worker ==========
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+  var link = document.querySelector('link[rel="manifest"]');
+  var base = link ? link.getAttribute("href").replace("/manifest.webmanifest", "") : "";
+  window.addEventListener("load", function () { navigator.serviceWorker.register(base + "/sw.js").catch(function () {}); });
+})();

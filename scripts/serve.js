@@ -3,7 +3,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const dist = path.join(__dirname, "..", "dist");
-const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".xml": "application/xml" };
+const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".xml": "application/xml", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const port = process.argv[2] || 3000;
 http
   .createServer((req, res) => {

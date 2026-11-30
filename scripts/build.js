@@ -135,6 +135,13 @@ function layout({ title, content, desc = config.description, page = "", active =
 <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<link rel="icon" type="image/png" sizes="32x32" href="${base}/icons/icon-32.png">
+<link rel="apple-touch-icon" href="${base}/icons/icon-180.png">
+<link rel="manifest" href="${base}/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="${esc(config.title)}">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="${base}/feed.xml">
 <link rel="stylesheet" href="${base}/fonts.css?v=2">
 <link rel="stylesheet" href="${base}/style.css?v=${V.css}">
@@ -394,6 +401,53 @@ fs.writeFileSync(
     content: `<div class="post-layout"><article class="post"><header class="post-head"><div class="kicker">ABOUT</div><h1>关于本刊</h1></header><div class="prose">${about}</div><div class="endmark">— 完 —</div></article></div>`,
     page: "is-inner",
   })
+);
+
+// ---------- 图标 / 主屏幕 / 离线 ----------
+fs.mkdirSync(path.join(outDir, "icons"), { recursive: true });
+for (const f of fs.readdirSync(path.join(root, "src", "icons"))) fs.copyFileSync(path.join(root, "src", "icons", f), path.join(outDir, "icons", f));
+fs.writeFileSync(
+  path.join(outDir, "manifest.webmanifest"),
+  JSON.stringify({
+    name: config.title, short_name: config.title, description: config.description, lang: config.lang,
+    start_url: `${base}/`, scope: `${base}/`, display: "standalone", background_color: "#ffffff", theme_color: "#ffffff",
+    icons: [192, 512].map((n) => ({ src: `${base}/icons/icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: "any" })),
+  }, null, 2)
+);
+const pages = [`${base}/`, `${base}/archive.html`, `${base}/about.html`, ...posts.map(url)];
+const assets = [`${base}/style.css?v=${V.css}`, `${base}/main.js?v=${V.js}`, `${base}/fonts.css?v=2`, `${base}/icons/icon-192.png`];
+const swVersion = crypto.createHash("md5").update(JSON.stringify([pages, assets, posts.map((p) => p.date + p.title)])).digest("hex").slice(0, 10);
+fs.writeFileSync(
+  path.join(outDir, "sw.js"),
+  `// 离线阅读:页面联网优先(总能看到最新一期),静态资源缓存优先;每次发布自动更新缓存版本
+const VERSION = "${swVersion}";
+const CACHE = "dbs-" + VERSION;
+const PAGES = ${JSON.stringify(pages)};
+const ASSETS = ${JSON.stringify(assets)};
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS).then(() => Promise.all(PAGES.map((u) => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("dbs-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match(PAGES[0])))
+    );
+    return;
+  }
+  e.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    }))
+  );
+});
+`
 );
 
 // ---------- RSS ----------
