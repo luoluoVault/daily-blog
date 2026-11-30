@@ -173,3 +173,14 @@
   var w = h < 5 ? "夜深了" : h < 11 ? "早安" : h < 13 ? "午安" : h < 18 ? "下午好" : "晚上好";
   g.textContent = w + (g.dataset.book ? "，今日读" + g.dataset.book : "");
 })();
+
+// 文章里的图表:滚动到时再"生长"出来
+(function () {
+  var figs = [].slice.call(document.querySelectorAll(".bars, .chart, .clips"));
+  if (!figs.length) return;
+  if (!("IntersectionObserver" in window)) { document.documentElement.classList.add("no-io"); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -12% 0px" });
+  figs.forEach(function (f) { io.observe(f); });
+})();

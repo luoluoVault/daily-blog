@@ -111,7 +111,7 @@ function wbHtml(html) {
     .split(/(<[^>]+>)/)
     .map((part) => {
       if (part.startsWith("<")) {
-        const m = part.match(/^<(\/?)(pre|code|script|style|textarea|title)\b/i);
+        const m = part.match(/^<(\/?)(pre|code|script|style|textarea|title|svg)\b/i);
         if (m) skip += m[1] ? -1 : 1;
         return part;
       }
@@ -173,27 +173,35 @@ ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS
 // ---------- 读取文章 ----------
 const posts = fs
   .readdirSync(postsDir)
-  .filter((f) => f.endsWith(".md"))
+  .filter((f) => /\.(md|html)$/.test(f))
   .map((file) => {
     const { meta, body } = parseFrontMatter(fs.readFileSync(path.join(postsDir, file), "utf8"));
-    const slug = file.replace(/\.md$/, "");
-    const tokens = marked.lexer(body);
+    const slug = file.replace(/\.(md|html)$/, "");
+    const isHtml = file.endsWith(".html");
+    // 文章可以用 HTML(推荐,可使用版式组件,见 docs/写作规范.md)或 Markdown 书写
+    const tokens = isHtml ? null : marked.lexer(body);
     const toc = [];
     let hn = 0;
-    const html = marked
-      .parser(tokens)
-      .replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, lv, inner) => {
-        const id = `s${++hn}`;
-        toc.push({ level: +lv, id, text: strip(inner) });
-        return `<h${lv} id="${id}">${inner}</h${lv}>`;
+    const html = (isHtml ? body : marked.parser(tokens))
+      .replace(/<h([23])((?:\s[^>]*)?)>([\s\S]*?)<\/h\1>/g, (_, lv, attrs, inner) => {
+        const id = (attrs.match(/\sid="([^"]+)"/) || [])[1] || `s${++hn}`;
+        const label = (attrs.match(/\sdata-toc="([^"]+)"/) || [])[1];
+        toc.push({ level: +lv, id, text: label || strip(inner) });
+        return `<h${lv} id="${id}"${attrs.replace(/\sid="[^"]*"/, "")}>${inner}</h${lv}>`;
       })
       .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-wrap"><table>$1</table></div>');
-    const plain = strip(html);
-    // 首页摘录:取开头若干段,约 360 字
-    let len = 0, n = 0;
-    while (n < tokens.length && len < 360) { len += strip(marked.parser(Object.assign([tokens[n]], { links: tokens.links }))).length; n++; }
-    const excerpt = marked.parser(Object.assign(tokens.slice(0, n), { links: tokens.links }));
-    const q = html.match(/<blockquote>([\s\S]*?)<\/blockquote>/);
+    const plain = strip(html.replace(/<svg[\s\S]*?<\/svg>/g, ""));
+    // 首页摘录:HTML 文章取 <section class="intro">;Markdown 文章取开头约 360 字
+    let excerpt;
+    if (isHtml) {
+      const m = html.match(/<section class="intro">([\s\S]*?)<\/section>/);
+      excerpt = m ? m[1] : (html.match(/<p>[\s\S]*?<\/p>/g) || []).slice(0, 2).join("");
+    } else {
+      let len = 0, n = 0;
+      while (n < tokens.length && len < 360) { len += strip(marked.parser(Object.assign([tokens[n]], { links: tokens.links }))).length; n++; }
+      excerpt = marked.parser(Object.assign(tokens.slice(0, n), { links: tokens.links }));
+    }
+    const q = html.match(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/);
     return {
       slug,
       title: meta.title || slug,
@@ -208,10 +216,10 @@ const posts = fs
       tags: meta.tags || [],
       points: meta.points || [],
       draft: meta.draft || "",
-      quote: meta.quote || (q ? strip(q[1]) : ""),
+      quote: meta.quote || (q ? strip(q[1].replace(/<cite[\s\S]*?<\/cite>/g, "")) : ""),
       summary: meta.summary || plain.slice(0, 100) + (plain.length > 100 ? "…" : ""),
       minutes: Math.max(1, Math.ceil(plain.length / 350)),
-      nodrop: /^<p>[《“「『（("'‘]/.test(html.trim()),
+      nodrop: /^<p>[《“「『（("'‘]/.test(excerpt.trim()),
       html,
       toc,
       excerpt,
