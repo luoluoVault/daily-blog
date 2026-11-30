@@ -1,4 +1,4 @@
-// iOS 风格动效:弹簧渐显、毛玻璃标题栏、大标题折叠、书封 3D 倾斜、阅读进度
+// 交互:内容渐显、顶栏出现、阅读进度、返回键
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var doc = document.documentElement;
@@ -35,12 +35,6 @@
       var h = plate.offsetHeight + 30;
       var t = Math.max(0, Math.min(1, y / h));
       document.body.classList.toggle("title-in-bar", t > 0.8);
-      if (!reduce) {
-        // 下拉时橡皮筋放大,上滑时缩小淡出 —— 类似 iOS 大标题
-        var s = y < 0 ? 1 + Math.min(-y, 140) / 700 : 1 - t * 0.12;
-        plate.style.transform = "translateY(" + (y > 0 ? t * 18 : 0).toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
-        plate.style.opacity = (1 - t * 0.9).toFixed(3);
-      }
     }
     if (prog && isPost) {
       var max = doc.scrollHeight - window.innerHeight;
@@ -53,22 +47,12 @@
   }, { passive: true });
   update();
 
-  // 3. 书封跟随指针 3D 倾斜(仅桌面)
-  if (!reduce && window.matchMedia("(hover: hover)").matches) {
-    [].forEach.call(document.querySelectorAll(".tilt"), function (el) {
-      el.addEventListener("pointermove", function (e) {
-        var r = el.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - 0.5;
-        var y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.setProperty("--ry", (x * 16).toFixed(2) + "deg");
-        el.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg");
-      });
-      el.addEventListener("pointerleave", function () {
-        el.style.setProperty("--ry", "0deg");
-        el.style.setProperty("--rx", "0deg");
-      });
-    });
-  }
+  // 3. 返回键:从本站点进来就退回上一页(保留原来的滚动位置),否则回首页
+  var back = document.querySelector(".bar .back");
+  if (back) back.addEventListener("click", function (e) {
+    var ref = document.referrer;
+    if (ref && new URL(ref).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+  });
 })();
 
 // 长文目录:当前章节高亮 / 进度环 / iOS 底部抽屉(可下拉关闭)

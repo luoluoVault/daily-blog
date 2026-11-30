@@ -75,7 +75,7 @@ const pairing = (m) => (m <= 10 ? "一杯意式浓缩" : m <= 20 ? "一杯澳白
 // 扉页:只用排版呈现本期书目(不画假封面)
 function titlePage(p) {
   const en = [p.bookAuthorEn, p.bookYear].filter(Boolean).join(" · ");
-  return `<div class="titlepage" style="view-transition-name:book-${p.issue}">
+  return `<div class="titlepage">
   <div class="tp-label">本期书目 <em>The Book</em></div>
   <div class="tp-title">${esc(p.book || p.title)}</div>
   ${p.bookEn ? `<div class="tp-en">${esc(p.bookEn)}</div>` : ""}
@@ -93,7 +93,7 @@ const url = (p) => `${base}/posts/${p.slug}.html`;
 const catUrl = (slug) => `${base}/category/${slug}.html`;
 
 function layout({ title, content, desc = config.description, page = "", active = "" }) {
-  const nav = [[`${base}/`, "今日", "home"], ...CATS.map(([s, n]) => [catUrl(s), n, s]), [`${base}/archive.html`, "往期", "archive"]]
+  const nav = [[`${base}/`, "今日", "home"], ...CATS.filter(([, n]) => posts.some((p) => p.category === n)).map(([s, n]) => [catUrl(s), n, s]), [`${base}/archive.html`, "往期", "archive"]]
     .map(([href, name, key]) => `<a href="${href}"${key === active ? ' class="on" aria-current="page"' : ""}>${name}</a>`)
     .join("");
   const sections = `<nav class="sections" aria-label="栏目"><div class="sections-in">${nav}</div></nav>`;
@@ -109,21 +109,31 @@ function layout({ title, content, desc = config.description, page = "", active =
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="${base}/feed.xml">
 <link rel="stylesheet" href="${base}/fonts.css?v=2">
 <link rel="stylesheet" href="${base}/style.css?v=${V.css}">
-<script>document.documentElement.classList.add("js")</script>
+<script>
+document.documentElement.classList.add("js");
+// 页面切换方向:进入文章 = 从右推入;返回 = 向右滑走(仿 iOS 导航)
+addEventListener("pagereveal", function (e) {
+  var a = window.navigation && navigation.activation;
+  if (!e.viewTransition || !a || !a.from || !a.entry) return;
+  var depth = function (u) { var p = new URL(u).pathname; return p.indexOf("/posts/") > -1 ? 2 : (p.slice(-1) === "/" || p.slice(-10) === "index.html") ? 0 : 1; };
+  var f = depth(a.from.url), t = depth(a.entry.url);
+  try { e.viewTransition.types.add(t > f ? "forward" : t < f ? "back" : "fade"); } catch (err) {}
+});
+</script>
 <script src="${base}/main.js?v=${V.js}" defer></script>
 </head>
 <body class="${page}">
 <div class="progress" aria-hidden="true"></div>
 <header class="bar">
-  <a class="bar-side" href="${base}/">今日</a>
+  ${page.includes("is-inner") ? `<a class="bar-side back" href="${base}/">‹ 返回</a>` : "<span></span>"}
   <a class="bar-title" href="${base}/">${esc(config.title)}</a>
   <a class="bar-side right" href="${base}/archive.html">往期</a>
 </header>
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
   <div class="foot-plate">${esc(config.title)}<span>The Daily Book</span></div>
-  <nav class="foot-nav"><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a><a href="${base}/feed.xml">RSS 订阅</a></nav>
-  <p class="colophon"><em>Est. MMXXVI</em> · 每日清晨出版 · ${esc(config.author)}编辑<br>正文排印 思源宋体 &amp; Playfair Display</p>
+  <nav class="foot-nav"><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a></nav>
+  <p class="colophon"><em>Est. MMXXVI</em> · ${esc(config.author)}编辑<br>正文排印 思源宋体 &amp; Playfair Display</p>
   <p>© ${new Date().getFullYear()} ${esc(config.title)}</p>
 </footer>
 </body>
@@ -204,7 +214,7 @@ ${list
     <a class="press" href="${url(p)}">
       <div class="row-meta"><span class="num">${no(p.issue)}</span><span>${esc(cnDate(p.date, false))}</span>${p.category ? `<span class="cat">${esc(p.category)}</span>` : ""}</div>
       <div class="row-main">
-        <h3 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h3>
+        <h3>${esc(p.title)}</h3>
         <div class="row-book">${bookName(p)}${p.bookEn ? ` <em>${esc(p.bookEn)}</em>` : ""}${p.bookAuthor ? ` · ${esc(p.bookAuthor)}` : ""}<span>约 ${p.minutes} 分钟</span></div>
         <p>${esc(p.summary)}</p>
       </div>
@@ -227,7 +237,7 @@ const masthead = `<header class="masthead">
   <div class="dateline">
     <span>${esc(cnDate(today))}</span>
     <span class="greet" data-book="${latest ? bookName(latest) : ""}"></span>
-    <span>每日清晨出版</span>
+    <span>${latest ? `今日约 ${latest.minutes} 分钟` : ""}</span>
   </div>
 </header>`;
 
@@ -236,7 +246,7 @@ const front = latest
   <a class="story-book press" href="${url(latest)}">${titlePage(latest)}</a>
   <div class="story-text">
     <div class="kicker">今日${latest.category ? ` · ${esc(latest.category)}` : ""}</div>
-    <a href="${url(latest)}"><h2 class="story-title" style="view-transition-name:title-${latest.issue}">${esc(latest.title)}</h2></a>
+    <a href="${url(latest)}"><h2 class="story-title">${esc(latest.title)}</h2></a>
     <p class="dek">${esc(latest.summary)}</p>
     <div class="meta">${bookName(latest)}${latest.bookAuthor ? ` ${esc(latest.bookAuthor)} 著` : ""}<span>约 ${latest.minutes} 分钟</span></div>
     <div class="pairing"><em>Pairing</em>佐读 · ${pairing(latest.minutes)}</div>
@@ -281,7 +291,7 @@ for (const [slug, name] of CATS) {
 // ---------- 文章页 ----------
 posts.forEach((p, i) => {
   const prev = posts[i + 1], next = posts[i - 1];
-  const nav = `<nav class="post-nav">
+  const nav = !prev && !next ? "" : `<nav class="post-nav">
   ${prev ? `<a class="press" href="${url(prev)}"><small>← 上一期 · ${no(prev.issue)}</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}
   ${next ? `<a class="press right" href="${url(next)}"><small>下一期 · ${no(next.issue)} →</small><span>${esc(next.title)}</span></a>` : "<span></span>"}
 </nav>`;
@@ -305,7 +315,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
 <article class="post">
   <header class="post-head">
     <div class="kicker">${catLink(p) || "全书精华"}<span class="num">${no(p.issue)}</span></div>
-    <h1 style="view-transition-name:title-${p.issue}">${esc(p.title)}</h1>
+    <h1>${esc(p.title)}</h1>
     <p class="dek">${esc(p.summary)}</p>
     <div class="meta">${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}<span>${esc(cnDate(p.date, false))}</span><span>约 ${p.minutes} 分钟</span></div>
     <div class="pairing"><em>Pairing</em>佐读 · ${pairing(p.minutes)}</div>
