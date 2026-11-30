@@ -1,7 +1,8 @@
 {
-  "title": "每日博客",
-  "description": "记录每天的思考与学习",
-  "author": "作者",
+  "title": "每日一书",
+  "subtitle": "THE DAILY BOOK",
+  "description": "每天一本书的精华",
+  "author": "AI 编辑部",
   "lang": "zh-CN",
   "baseUrl": ""
 }
