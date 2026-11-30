@@ -186,7 +186,8 @@
   if (!g) return;
   var h = new Date().getHours();
   var w = h < 5 ? "夜深了" : h < 11 ? "早安" : h < 13 ? "午安" : h < 18 ? "下午好" : "晚上好";
-  g.textContent = w + (g.dataset.book ? "，今日读" + g.dataset.book : "");
+  var n = +g.dataset.count || 0;
+  g.textContent = w + (n ? "，今天有 " + n + " 篇新知" : "");
 })();
 
 // 文章里的图表:滚动到时再"生长"出来
@@ -391,7 +392,7 @@
   var TYPES = [
     ["hl", ".toc-list a, .row .press, .post-nav a"],
     ["dim", ".qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
-    ["scale", ".act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
+    ["scale", ".opt, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
   ];
   var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
   function typeOf(el) { for (var i = 0; i < TYPES.length; i++) if (el.matches(TYPES[i][1])) return TYPES[i][0]; }
@@ -664,16 +665,17 @@
     x.fillText(location.host, W - 150, H - 104);
     return c;
   }
-  function openCard(quote) {
-    var book = (document.querySelector(".tp-title") || {}).textContent || document.title;
-    var author = (document.querySelector(".tp-author") || {}).textContent || "";
+  function openCard(quote, by) {
+    var book = by || ((document.querySelector(".post .tp-title") || {}).textContent || "");
+    var author = by ? "" : ((document.querySelector(".post .tp-author") || {}).textContent || "");
     var fonts = document.fonts ? Promise.all([
       document.fonts.load('400 60px "Noto Serif SC"', quote + book + author),
       document.fonts.load('700 34px "Noto Serif SC"', "每日一书"),
       document.fonts.load('italic 400 28px "Playfair Display"', "The Daily Book“")
     ]) : Promise.resolve();
     fonts.catch(function () {}).then(function () {
-      var canvas = drawCard(quote, "《" + book.trim() + "》", author.trim());
+      var src = by ? by : book.trim() ? "《" + book.trim() + "》" : (document.querySelector(".post h1") || {}).textContent || "每日一书";
+      var canvas = drawCard(quote, src, author.trim());
       canvas.toBlob(function (blob) {
         var urlObj = URL.createObjectURL(blob);
         var sheet = document.createElement("div");
@@ -694,12 +696,13 @@
       }, "image/png");
     });
   }
-  [].forEach.call(document.querySelectorAll(".prose blockquote.pull, .quote blockquote"), function (q) {
+  [].forEach.call(document.querySelectorAll(".prose blockquote.pull, .quote blockquote, .fp-quote blockquote"), function (q) {
     var p = q.querySelector("p") || q;
     var text = p.textContent.trim();
     var b = document.createElement("button");
     b.type = "button"; b.className = "qc-btn"; b.textContent = "生成金句卡片";
-    b.addEventListener("click", function () { openCard(text); });
+    var cap = q.parentNode.querySelector("figcaption");
+    b.addEventListener("click", function () { openCard(text, cap && q.closest(".fp-quote") ? cap.textContent.trim() : null); });
     q.insertAdjacentElement("afterend", b);
   });
 
@@ -784,4 +787,31 @@
   }
   listen.addEventListener("click", function () { if (bar) { playing ? pause() : play(idx); } else play(-1); });
   window.addEventListener("pagehide", function () { synth.cancel(); });
+})();
+
+// ========== 今日小测 ==========
+(function () {
+  [].forEach.call(document.querySelectorAll(".fp-quiz"), function (box) {
+    var key = "dbs:quiz:" + box.dataset.quiz, ans = +box.dataset.answer;
+    var opts = [].slice.call(box.querySelectorAll(".opt"));
+    function show(pick, animate) {
+      box.classList.add("answered");
+      opts.forEach(function (o, i) {
+        o.disabled = true;
+        if (i === ans) o.classList.add("correct");
+        else if (i === pick) o.classList.add("wrong");
+      });
+      if (animate && navigator.vibrate) try { navigator.vibrate(pick === ans ? 10 : [8, 60, 8]); } catch (e) {}
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(key); } catch (e) {}
+    if (saved !== null) show(+saved, false);
+    opts.forEach(function (o, i) {
+      o.addEventListener("click", function () {
+        if (box.classList.contains("answered")) return;
+        try { localStorage.setItem(key, String(i)); } catch (e) {}
+        show(i, true);
+      });
+    });
+  });
 })();
