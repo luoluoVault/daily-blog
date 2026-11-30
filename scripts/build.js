@@ -14,6 +14,7 @@ const base = (process.env.BASE_URL ?? config.baseUrl ?? "").replace(/\/$/, "");
 // 栏目:front matter 里的 category 填中文名
 // 报纸版面:短文的 section 填其中之一;深度阅读(book)固定属于“读书”
 const CATS = [
+  ["business", "商业"], ["tech", "科技"], ["ai", "AI"], ["science", "科学"],
   ["thinking", "思维"], ["decisions", "决策"], ["work", "职场"], ["communication", "沟通"], ["learning", "学习"],
   ["money", "理财"], ["health", "健康"], ["psychology", "心理"], ["books", "读书"],
 ];
@@ -246,6 +247,8 @@ const posts = fs
       lead: /^(true|yes|1)$/i.test(meta.lead || ""),
       order: parseFloat(meta.order) || 50,
       source: meta.source || "",
+      link: meta.link || "",
+      dateline: meta.dateline || "",
       color: meta.color || "",
       tags: meta.tags || [],
       points: meta.points || [],
@@ -333,7 +336,7 @@ function frontPage(ed) {
   const others = stories.filter((s) => s !== lead);
   const leadHtml = lead
     ? `<article class="fp-lead reveal">
-    <div class="kicker">头条${lead.section ? ` · ${esc(lead.section)}` : ""}</div>
+    <div class="kicker">头条${lead.section ? ` · ${esc(lead.section)}` : ""}${lead.dateline ? `<span class="dl">${esc(lead.dateline)}</span>` : ""}</div>
     <a class="fp-lead-link" href="${url(lead)}"><h2 class="fp-lead-title">${esc(lead.title)}</h2></a>
     <p class="dek">${esc(lead.summary)}</p>
     <div class="fp-lead-body prose excerpt nodrop">${lead.excerpt}</div>
@@ -363,7 +366,7 @@ function frontPage(ed) {
 ${others
   .map(
     (s) => `  <article class="fp-item reveal"><a class="press" href="${url(s)}">
-    <div class="kicker">${esc(s.section || "新知")}</div>
+    <div class="kicker">${esc(s.section || "新知")}${s.dateline ? `<span class="dl">${esc(s.dateline)}</span>` : ""}</div>
     <h3>${esc(s.title)}</h3>
     <p>${esc(s.summary)}</p>
     <div class="meta"><span>约 ${s.minutes} 分钟</span><span class="read-progress" data-progress="${url(s)}"></span></div>
@@ -475,7 +478,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
   const content = `<div class="post-layout${hasToc ? " has-toc" : ""}">
 <article class="post${isBook ? " is-book" : " is-story"}">
   <header class="post-head">
-    <div class="kicker">${isBook ? "深度阅读 · 读书" : catLink(p) || "新知"}<span class="num">${no(p.issue)}</span></div>
+    <div class="kicker">${isBook ? "深度阅读 · 读书" : catLink(p) || "新知"}${!isBook && p.dateline ? `<span class="dl">${esc(p.dateline)}</span>` : ""}<span class="num">${no(p.issue)}</span></div>
     <h1>${esc(p.title)}</h1>
     <p class="dek">${esc(p.summary)}</p>
     <div class="meta">${isBook ? `${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}` : ""}<span>${esc(cnDate(p.date, false))}</span><span>约 ${p.minutes} 分钟</span></div>
@@ -485,7 +488,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
   ${isBook ? titlePage(p) : ""}
   ${points ? `<section class="keypoints"><h2 class="label">要点 <em>Highlights</em></h2><ol class="points">${points}</ol></section>` : ""}
   <div class="prose${p.nodrop ? " nodrop" : ""}">${p.html}</div>
-  ${p.source ? `<p class="source"><b>参考</b>${esc(p.source)}</p>` : ""}
+  ${p.source ? `<p class="source"><b>参考</b>${esc(p.source)}${/^https?:\/\//.test(p.link) ? ` <a class="src-link" href="${esc(p.link)}" target="_blank" rel="noopener">原文 ↗</a>` : ""}</p>` : ""}
   <div class="endmark">— 完 —</div>
 </article>
 ${tocHtml}

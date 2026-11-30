@@ -119,6 +119,8 @@ main { padding-bottom: 24px; min-height: 70vh; word-break: keep-all; overflow-wr
 /* ---------- 通用 ---------- */
 .kicker { display: flex; align-items: center; gap: 12px; font: 400 12px/1.4 var(--sans); letter-spacing: 0.28em; color: var(--accent); }
 .kicker .num { letter-spacing: 0.12em; color: var(--muted); font-size: 13px; }
+.kicker .dl { letter-spacing: 0.08em; color: var(--muted); font-size: 12px; }
+.kicker .dl::before { content: ""; display: inline-block; width: 1px; height: 10px; margin-right: 12px; background: var(--line); vertical-align: -1px; }
 .kicker a:hover { color: var(--ink); }
 .dek { margin: 0.6em 0 0; font-size: 17px; line-height: 1.95; color: var(--ink-2); }
 .meta { display: flex; flex-wrap: wrap; justify-content: inherit; gap: 4px 18px; margin-top: 18px; font: 400 13px/1.6 var(--sans); color: var(--muted); letter-spacing: 0.04em; }
@@ -1003,3 +1005,15 @@ html:active-view-transition-type(back)::view-transition-new(root) { animation: 0
 .r72-mark i { order: 2; margin-top: 6px; font: 400 10.5px/1 var(--sans); font-style: normal; color: var(--muted); white-space: nowrap; }
 .r72-none { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font: 400 12.5px/1 var(--sans); color: var(--muted); }
 @keyframes mark-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+
+/* 时事解读 */
+.source .src-link { margin-left: 6px; color: var(--accent); white-space: nowrap; border-bottom: 1px solid currentColor; }
+.brief { margin: 28px 0 32px; padding: 20px 22px 18px; border: 1px solid var(--line); border-top: 2px solid var(--ink); background: var(--paper-2, transparent); }
+.brief-label { font: 400 12px/1.4 var(--sans); letter-spacing: 0.24em; color: var(--accent); margin-bottom: 12px; }
+.brief-label em { margin-left: 8px; font: italic 400 13px var(--display, serif); letter-spacing: 0; color: var(--muted); }
+.brief ul { list-style: none; margin: 0; padding: 0; }
+.brief li { position: relative; padding: 8px 0 8px 22px; font-size: 15.5px; line-height: 1.75; border-top: 1px solid var(--line); }
+.brief li:first-child { border-top: 0; padding-top: 0; }
+.brief li::before { content: counter(list-item); position: absolute; left: 0; font: italic 400 15px var(--display, serif); color: var(--gold, var(--accent)); }
+.brief li:first-child::before { top: 0; }
+.brief b { font-weight: 700; }
