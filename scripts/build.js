@@ -2,6 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 const { marked } = require("marked");
+const crypto = require("crypto");
 
 const root = path.join(__dirname, "..");
 const config = JSON.parse(fs.readFileSync(path.join(root, "site.config.json"), "utf8"));
@@ -80,6 +81,10 @@ function cover(p, cls = "") {
 </div>`;
 }
 
+// 静态资源加版本号(按内容哈希),改了样式后浏览器会立刻拿到新文件,不再用旧缓存
+const ver = (f) => crypto.createHash("md5").update(fs.readFileSync(path.join(root, "src", f))).digest("hex").slice(0, 8);
+const V = { css: ver("style.css"), js: ver("main.js") };
+
 const url = (p) => `${base}/posts/${p.slug}.html`;
 const catUrl = (slug) => `${base}/category/${slug}.html`;
 
@@ -98,10 +103,10 @@ function layout({ title, content, desc = config.description, page = "", active =
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="${base}/feed.xml">
-<link rel="stylesheet" href="${base}/fonts.css">
-<link rel="stylesheet" href="${base}/style.css">
+<link rel="stylesheet" href="${base}/fonts.css?v=2">
+<link rel="stylesheet" href="${base}/style.css?v=${V.css}">
 <script>document.documentElement.classList.add("js")</script>
-<script src="${base}/main.js" defer></script>
+<script src="${base}/main.js?v=${V.js}" defer></script>
 </head>
 <body class="${page}">
 <div class="progress" aria-hidden="true"></div>
