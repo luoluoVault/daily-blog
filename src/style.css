@@ -219,10 +219,10 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .post .titlepage { margin-bottom: 40px; }
 .keypoints { padding: 36px 0 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 
-.prose { font-size: 18px; line-height: 2.05; color: var(--ink); zoom: var(--fs, 1); }
+.prose { font-size: 18px; line-height: 1.75; color: var(--ink); zoom: var(--fs, 1); }
 /* 手机:正文一行 19 个字(按屏幕宽度算字号,两侧各留 24px;字号设置在此基础上放大缩小) */
 @media (max-width: 640px) { .prose { font-size: calc((100vw - 48px) / 19.5); } }
-.prose p { margin: 1.15em 0; text-align: start; }
+.prose p { margin: 1em 0; text-align: start; }
 /* 正文按字换行、左对齐:每行排满,字距全篇一致(不用两端对齐,避免个别行被拉松);整词不拆只留给标题和界面文字 */
 .prose p, .prose li, .prose dd, .brief li, .drill-q, .drill-ans p, .ba-pane p, .excerpt p, .dek { word-break: normal; line-break: strict; overflow-wrap: break-word; }
 .post .prose:not(.nodrop) > p:first-child::first-letter,
@@ -1033,7 +1033,7 @@ body.listening .prose :is(p, li, h4, dd) { cursor: pointer; }
 /* 技能课:改前/改后、练一练 */
 .ba { margin: 30px 0; padding: 20px 22px; border: 1px solid var(--line); }
 .ba .seg-tabs { margin-top: 0; }
-.ba-pane { font-size: 15.5px; line-height: 1.85; }
+.ba-pane { font-size: 15.5px; line-height: 1.7; }
 .ba-pane p { margin: 0 0 0.6em; }
 .ba-pane p:last-child { margin-bottom: 0; }
 .ba-pane .note { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font: 400 13px/1.7 var(--sans); color: var(--muted); }
