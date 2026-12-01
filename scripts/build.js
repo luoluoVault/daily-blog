@@ -52,14 +52,18 @@ function buildFonts() {
   const fontDir = path.join(outDir, "fonts");
   fs.mkdirSync(fontDir, { recursive: true });
   const sets = [
-    ["noto-serif-sc", ["400", "700", "900"]],
+    // 宋体 400 在手机上笔画太细:常规字重(400~600)用 600(SemiBold)的字形;
+    // 粗体(700~900)统一用 900(Black),和加粗后的正文仍拉得开
+    ["noto-serif-sc", ["600", "900"]],
     ["playfair-display", ["400", "700", "900", "400-italic"]],
   ];
   let css = "";
   for (const [pkg, weights] of sets) {
     const dir = path.join(root, "node_modules", "@fontsource", pkg);
     for (const w of weights) {
-      const src = fs.readFileSync(path.join(dir, `${w}.css`), "utf8");
+      let src = fs.readFileSync(path.join(dir, `${w}.css`), "utf8");
+      if (pkg === "noto-serif-sc" && w === "600") src = src.replace(/font-weight: 600;/g, "font-weight: 400 600;");
+      if (pkg === "noto-serif-sc" && w === "900") src = src.replace(/font-weight: 900;/g, "font-weight: 700 900;");
       css += src.replace(
         /url\(\.\/files\/([^)]+?\.woff2)\) format\('woff2'\)(?:,\s*url\(\.\/files\/[^)]+?\.woff\) format\('woff'\))?/g,
         (_, file) => {
@@ -153,7 +157,7 @@ function layout({ title, content, desc = config.description, page = "", active =
 <meta name="apple-mobile-web-app-title" content="${esc(config.title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="${base}/feed.xml">
-<link rel="stylesheet" href="${base}/fonts.css?v=2">
+<link rel="stylesheet" href="${base}/fonts.css?v=3">
 <link rel="stylesheet" href="${base}/style.css?v=${V.css}">
 <script>
 document.documentElement.classList.add("js");
@@ -525,7 +529,7 @@ fs.writeFileSync(
   }, null, 2)
 );
 const pages = [`${base}/`, `${base}/archive.html`, `${base}/about.html`, ...editions.map(edUrl), ...posts.map(url)];
-const assets = [`${base}/style.css?v=${V.css}`, `${base}/main.js?v=${V.js}`, `${base}/fonts.css?v=2`, `${base}/icons/icon-192.png`];
+const assets = [`${base}/style.css?v=${V.css}`, `${base}/main.js?v=${V.js}`, `${base}/fonts.css?v=3`, `${base}/icons/icon-192.png`];
 const swVersion = crypto.createHash("md5").update(JSON.stringify([pages, assets, posts.map((p) => p.date + p.title)])).digest("hex").slice(0, 10);
 fs.writeFileSync(
   path.join(outDir, "sw.js"),
