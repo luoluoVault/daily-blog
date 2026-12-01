@@ -18,6 +18,22 @@ const CATS = [
   ["business", "商业"], ["tech", "科技"], ["science", "科学"],
   ["thinking", "思维"], ["decisions", "决策"], ["work", "职场"], ["health", "健康"], ["books", "读书"],
 ];
+// 菜单里每个栏目下面的一句说明
+const CAT_DESC = {
+  学习: "记忆、复习、笔记、备考：把学过的东西真正留在脑子里",
+  表达: "写作、汇报、演讲：把想法说清楚、写明白",
+  沟通: "邮件、请求、拒绝、合作：和老师同学打好交道",
+  AI: "让 AI 帮你学，而不是替你做",
+  效率: "时间、计划、专注：把一天过成自己的",
+  习惯: "从小处开始，让好习惯自己转起来",
+  心理: "情绪、压力、拖延：照顾好自己的心",
+  理财: "记账、预算、防骗：花钱的第一课",
+  思维: "换个角度想问题",
+  决策: "在不确定里做更好的选择",
+  职场: "工作里真正管用的方法",
+  健康: "有证据的健康习惯",
+  读书: "每天一本书的全书精华，读完约等于读了八成",
+};
 const catSlug = (name) => (CATS.find((c) => c[1] === name) || [])[0];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -131,7 +147,22 @@ function layout({ title, content, desc = config.description, page = "", active =
   const nav = [[`${base}/`, "今日", "home"], ...CATS.filter(([, n]) => posts.some((p) => p.section === n)).map(([s, n]) => [catUrl(s), n, s]), [`${base}/archive.html`, "往期", "archive"]]
     .map(([href, name, key]) => `<a href="${href}"${key === active ? ' class="on" aria-current="page"' : ""}>${name}</a>`)
     .join("");
-  const sections = `<nav class="sections" aria-label="栏目"><div class="sections-in">${nav}</div></nav>`;
+  const sections = ""; // 栏目改到左上角菜单里,不再显示横向栏目条
+  const secs = CATS.filter(([, n]) => posts.some((p) => p.section === n));
+  const menu = `<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="栏目">
+  <div class="menu-top"><button type="button" class="menu-close" aria-label="关闭菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <nav class="menu-in">
+    <ul class="menu-secs">
+${secs.map(([slug, name], i) => `      <li style="--i:${i}"><a class="c${i % 4}${slug === active ? " on" : ""}" href="${catUrl(slug)}"><b>${esc(name)}</b><span>${esc(CAT_DESC[name] || "")}</span></a></li>`).join("\n")}
+    </ul>
+    <div class="menu-label" style="--i:${secs.length}">浏览 <em>Explore</em></div>
+    <ul class="menu-more">
+      <li style="--i:${secs.length + 1}"><a href="${base}/"${active === "home" ? ' class="on"' : ""}>今日头版</a></li>
+      <li style="--i:${secs.length + 2}"><a href="${base}/archive.html"${active === "archive" ? ' class="on"' : ""}>往期</a></li>
+      <li style="--i:${secs.length + 3}"><a href="${base}/about.html">关于本刊</a></li>
+    </ul>
+  </nav>
+</div>`;
   return `<!doctype html>
 <html lang="${config.lang}">
 <head>
@@ -181,10 +212,11 @@ addEventListener("pagereveal", function (e) {
 <body class="${page}">
 <div class="progress" aria-hidden="true"></div>
 <header class="bar">
-  ${page.includes("is-inner") ? `<a class="bar-side back" href="${base}/">‹ 返回</a>` : "<span></span>"}
+  <div class="bar-left"><button type="button" class="menu-btn" aria-label="栏目菜单" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button>${page.includes("is-inner") ? `<a class="bar-side back" href="${base}/">‹ 返回</a>` : ""}</div>
   <a class="bar-title" href="${base}/">${esc(config.title)}</a>
   <div class="bar-right">${page.includes("is-post") ? `<button type="button" class="bar-listen" aria-label="听书：从当前位置开始朗读"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg></button>` : ""}<button type="button" class="bar-side right set-btn" aria-label="阅读设置" aria-expanded="false">Aa</button></div>
 </header>
+${menu}
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
   <div class="foot-plate">${esc(config.title)}<span>Daily Notes</span></div>

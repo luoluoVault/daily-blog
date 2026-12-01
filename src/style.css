@@ -9,6 +9,7 @@
   --muted: #8d877e;
   --line: #ddd7cb;
   --accent: #24453a;
+  --sec-0: #24453a; --sec-1: #8a5a2b; --sec-2: #2d4f7c; --sec-3: #8a2f2a;
   --gold: #b8975a;
   --accent-soft: rgba(36, 69, 58, 0.07);
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -26,7 +27,7 @@
     --ink-2: #bdbdba;
     --muted: #85857f;
     --line: #2a2a2a;
-    --accent: #93bba9;
+    --accent: #93bba9; --sec-0: #93bba9; --sec-1: #d4a676; --sec-2: #9db8dc; --sec-3: #dc958e;
     --gold: #c8aa70;
     --accent-soft: rgba(147, 187, 169, 0.1);
     color-scheme: dark;
@@ -39,7 +40,7 @@
   --ink-2: #bdbdba;
   --muted: #85857f;
   --line: #2a2a2a;
-  --accent: #93bba9;
+  --accent: #93bba9; --sec-0: #93bba9; --sec-1: #d4a676; --sec-2: #9db8dc; --sec-3: #dc958e;
   --gold: #c8aa70;
   --accent-soft: rgba(147, 187, 169, 0.1);
   color-scheme: dark;
@@ -59,7 +60,6 @@ a { color: inherit; text-decoration: none; }
 main, .foot { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 main { padding-bottom: 24px; min-height: 70vh; word-break: keep-all; overflow-wrap: break-word; }
 .is-inner { padding-top: calc(env(safe-area-inset-top) + 52px); }
-.is-home main { padding-top: env(safe-area-inset-top); }
 
 /* ---------- 顶栏 ---------- */
 .bar {
@@ -72,8 +72,6 @@ main { padding-bottom: 24px; min-height: 70vh; word-break: keep-all; overflow-wr
   transition: transform 0.6s var(--ease), opacity 0.5s var(--ease);
   view-transition-name: bar;
 }
-.is-home .bar { transform: translateY(-100%); opacity: 0; }
-.is-home.title-in-bar .bar { transform: none; opacity: 1; }
 .bar-title { font: 700 16px/1 var(--serif); letter-spacing: 0.32em; padding-left: 0.32em; }
 .bar-side { font: 400 13.5px/1 var(--sans); color: var(--ink-2); padding: 8px 0; letter-spacing: 0.06em; }
 .bar-side.right { justify-self: end; }
@@ -1070,3 +1068,36 @@ body.listening .prose :is(p, li, h4, dd) { cursor: pointer; }
 .drill-ans p { margin: 0 0 0.5em; }
 .drill-ans p:last-child { margin: 0; }
 .drill-ans > b:first-child { display: block; margin-bottom: 4px; font: 400 12px/1.4 var(--sans); letter-spacing: 0.2em; color: var(--accent); }
+
+/* ---------- 左上角菜单(参照 Psyche):三条横杠 → 全屏栏目列表 ---------- */
+.bar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.menu-btn, .menu-close { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -6px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menu-btn svg, .menu-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.menu { position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: env(safe-area-inset-top) max(24px, calc((100vw - var(--wrap)) / 2 + 24px)) calc(56px + env(safe-area-inset-bottom));
+  background: var(--paper); opacity: 0; visibility: hidden; transform: translateY(-10px);
+  transition: opacity 0.3s var(--ease), transform 0.5s var(--ease), visibility 0s linear 0.3s; }
+body.menu-open { overflow: hidden; }
+body.menu-open .menu { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s var(--ease), transform 0.5s var(--ease), visibility 0s; }
+.menu-top { display: flex; align-items: center; height: 52px; }
+.menu-in { max-width: 680px; margin: 22px 0 0; }
+.menu li { opacity: 0; transform: translateY(12px); transition: opacity 0.4s var(--ease), transform 0.6s var(--ease); }
+.menu .menu-label { opacity: 0; transition: opacity 0.4s var(--ease); }
+body.menu-open .menu li, body.menu-open .menu .menu-label { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 35ms + 60ms); }
+.menu ul { list-style: none; margin: 0; padding: 0; }
+.menu-secs a { display: block; padding: 12px 0 14px; color: var(--ink); }
+.menu-secs b { display: block; font: 400 clamp(38px, 10.5vw, 52px)/1.15 var(--serif); color: var(--c); letter-spacing: 0.02em; }
+.menu-secs span { display: block; margin-top: 8px; font: 400 17px/1.6 var(--sans); color: var(--ink-2); }
+.menu-secs a.on b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 10px; }
+.menu-label { margin: 46px 0 4px; font: 500 13px/1 var(--sans); letter-spacing: 0.26em; color: var(--ink-2); }
+.menu-label em { margin-left: 8px; font: italic 400 14px var(--display); letter-spacing: 0; color: var(--muted); }
+.menu-more a { display: block; padding: 10px 0; font: 400 clamp(30px, 8.4vw, 40px)/1.25 var(--serif); color: var(--ink); }
+.menu-more a.on { color: var(--accent); }
+.menu-secs .c0 { --c: var(--sec-0); } .menu-secs .c1 { --c: var(--sec-1); } .menu-secs .c2 { --c: var(--sec-2); } .menu-secs .c3 { --c: var(--sec-3); }
+@media (prefers-reduced-motion: reduce) { .menu, .menu li { transition: none !important; transform: none !important; } }
+
+/* 首页也常驻顶栏(放菜单按钮);刊名滚过之后才在顶栏里显示 */
+.is-home .bar { transform: none; opacity: 1; }
+.is-home .bar-title { opacity: 0; transition: opacity 0.4s var(--ease); }
+.is-home.title-in-bar .bar-title { opacity: 1; }
+.is-home main { padding-top: calc(env(safe-area-inset-top) + 52px); }

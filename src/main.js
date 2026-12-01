@@ -391,7 +391,7 @@
   // 三类反馈,按顺序匹配(越具体越靠前)
   var TYPES = [
     ["hl", ".toc-list a, .row .press, .post-nav a"],
-    ["dim", ".bar-listen, .st-play, .mt-btn.ghost, .rs-btns button[data-act=reset], .qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
+    ["dim", ".menu-btn, .menu-close, .bar-listen, .st-play, .mt-btn.ghost, .rs-btns button[data-act=reset], .qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
     ["scale", ".drill-btn, .to-opts button, .rs-btns button:not([data-act=reset]), .mt-btn:not(.ghost), .seg-tabs button, .opt, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
   ];
   var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
@@ -1079,4 +1079,27 @@
       if (open && !reduce && ans.animate) ans.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
     });
   });
+})();
+
+// 左上角菜单:打开 / 关闭
+(function () {
+  var btn = document.querySelector(".menu-btn"), menu = document.getElementById("menu");
+  if (!btn || !menu) return;
+  var closeBtn = menu.querySelector(".menu-close");
+  function open() {
+    document.body.classList.add("menu-open"); btn.setAttribute("aria-expanded", "true");
+    setTimeout(function () { closeBtn && closeBtn.focus({ preventScroll: true }); }, 60);
+  }
+  function close() {
+    document.body.classList.remove("menu-open"); btn.setAttribute("aria-expanded", "false");
+  }
+  btn.addEventListener("click", open);
+  if (closeBtn) closeBtn.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("menu-open")) close(); });
+  // 点当前页的链接只关菜单;从后退缓存回来时保证菜单是关着的
+  menu.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (a && a.href.split("#")[0] === location.href.split("#")[0]) { e.preventDefault(); close(); }
+  });
+  window.addEventListener("pageshow", close);
 })();
