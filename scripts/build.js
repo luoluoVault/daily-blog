@@ -467,10 +467,11 @@ for (const [slug, name] of CATS) {
 }
 
 // ---------- 文章页 ----------
-const actionsHtml = `<div class="post-actions">
-      <button type="button" class="act act-listen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z"/></svg>听书</button>
+// 文章开头(参照 Psyche):方框栏目签 → 大标题 → 大副标题 → 细线夹着的导语 → 日期 → 方形按钮 → 圆形播放键
+const actionsHtml = (p) => `<div class="post-actions">
       <button type="button" class="act act-share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6.5 6 10 2.5 13.5 6M5.5 9H4.5v8.5h11V9h-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>分享</button>
-    </div>`;
+    </div>
+    <button type="button" class="listen-row act-listen"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="listen-text"><b>听这篇文章</b><small>约 ${p.minutes} 分钟</small></span></button>`;
 posts.forEach((p) => {
   const ed = p.edition, seq = ed.order, k = seq.indexOf(p), next = seq[k + 1];
   const nav = `<nav class="next-read">
@@ -497,13 +498,12 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
   const content = `<div class="post-layout${hasToc ? " has-toc" : ""}">
 <article class="post${isBook ? " is-book" : " is-story"}">
   <header class="post-head">
-    <div class="kicker">${isBook ? "深度阅读 · 读书" : catLink(p) || "新知"}${!isBook && p.dateline ? `<span class="dl">${esc(p.dateline)}</span>` : ""}<span class="num">${no(p.issue)}</span></div>
+    <div class="tag">${isBook ? "深度阅读" : catLink(p) || "新知"}<span class="num">${no(p.issue)}</span></div>
     <h1>${esc(p.title)}</h1>
     ${sub(p)}
-    <p class="dek">${esc(p.summary)}</p>
-    <div class="meta">${isBook ? `${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}` : ""}<span>${esc(cnDate(p.date, false))}</span><span>约 ${p.minutes} 分钟</span></div>
-    <div class="pairing"><em>Pairing</em>佐读 · ${pairing(p.minutes)}</div>
-    ${actionsHtml}
+    <div class="byline"><p>${esc(p.summary)}</p></div>
+    <p class="post-meta">${isBook ? `${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""} · ` : ""}${esc(cnDate(p.date, false))} · 日知录编辑部</p>
+    ${actionsHtml(p)}
   </header>
   ${isBook ? titlePage(p) : ""}
   ${points ? `<section class="keypoints"><h2 class="label">要点 <em>Highlights</em></h2><ol class="points">${points}</ol></section>` : ""}
