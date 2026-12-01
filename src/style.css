@@ -222,9 +222,9 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .prose { font-size: 18px; line-height: 2.05; color: var(--ink); zoom: var(--fs, 1); }
 /* 手机:正文一行 19 个字(按屏幕宽度算字号,两侧各留 24px;字号设置在此基础上放大缩小) */
 @media (max-width: 640px) { .prose { font-size: calc((100vw - 48px) / 19.5); } }
-.prose p { margin: 1.15em 0; text-align: justify; }
-/* 两端对齐:整词不拆导致的行尾空缺,均匀分到字间,左右都齐 */
-.prose li, .prose dd, .brief li, .drill-q, .drill-ans p, .ba-pane p { text-align: justify; }
+.prose p { margin: 1.15em 0; text-align: start; }
+/* 正文按字换行、左对齐:每行排满,字距全篇一致(不用两端对齐,避免个别行被拉松);整词不拆只留给标题和界面文字 */
+.prose p, .prose li, .prose dd, .brief li, .drill-q, .drill-ans p, .ba-pane p, .excerpt p, .dek { word-break: normal; line-break: strict; overflow-wrap: break-word; }
 .post .prose:not(.nodrop) > p:first-child::first-letter,
 .excerpt:not(.nodrop) > p:first-child::first-letter { float: left; font: 400 3.3em/0.95 var(--serif); margin: 0.12em 0.14em 0 0; }
 .prose h2 { margin: 3.2em 0 0.8em; font: 700 21px/1.6 var(--serif); letter-spacing: 0.08em; text-align: center; }
