@@ -51,23 +51,6 @@ link: https://support.microsoft.com/zh-cn/excel/functions/sumif-function
 </div>
 <p>再在 I 列设一个“条件格式”：小于 0 时标红。哪一类超支，一眼就能看到。</p>
 
-<h4 class="mini">示范：月中超支怎么办</h4>
-<figure class="ba">
-  <div class="seg-tabs" role="tablist"><button type="button" role="tab">改前</button><button type="button" role="tab">改后</button></div>
-  <div class="ba-pane"><p>15 号同学过生日聚餐花了 180 元，没记。20 号又买了一件 200 元的外套。28 号发现卡里只剩 90 元，不知道钱花到哪去了，只好跟家里再要 500 元。</p><span class="note">问题：没有预算上限，也没有记录，超支要到月底才发现，那时已经没有调整的余地。</span></div>
-  <div class="ba-pane"><p>15 号聚餐 180 元，<mark>当场记一行“娱乐社交 180”</mark>。表格显示娱乐社交<mark>剩余 −30 元，标红</mark>。</p><p>当晚做一个决定：<mark>从“学习”里挪 30 元</mark>（这个月要买的书已经借到了），把两类的预算各改一下，总数仍然是 2000。</p><p>20 号看中外套：娱乐社交已经用完，<mark>决定下个月再买</mark>，或者从储蓄里拿，但要知道这是用储蓄换的。</p><span class="note">改动：每笔当天记，超支当天就知道；超了不是“算了”，而是在类别之间挪钱，总预算不变。是否动储蓄是一个有意识的选择。</span></div>
-  <figcaption>点“改后”对照看。</figcaption>
-</figure>
-
-<h4 class="mini">练一练</h4>
-<div class="drill" data-key="budget1">
-  <div class="drill-label">练一练 <em>Practice</em></div>
-  <p class="drill-q">你每月生活费 1800 元，另外周末做家教每月 400 元。话费 30 元、视频会员 15 元是固定的。这个月 30 天，你在食堂吃饭每天大约 35 元，还想存下一笔钱寒假出去玩。请做一份零基预算，确保收入减分配等于 0。再写出“吃饭已花”的 SUMIF 公式（类别在 C 列，金额在 D 列，“吃饭”写在 F2）。</p>
-  <textarea class="drill-in" placeholder="收入：…… 分配：……"></textarea>
-  <button type="button" class="drill-btn">看参考答案</button>
-  <div class="drill-ans" hidden><b>参考答案</b><p>收入：1800 + 400 = 2200 元。</p><p>固定：话费 30 + 会员 15 = 45 元。</p><p>吃饭：35 × 30 = 1050 元。日用交通：150 元。学习：100 元。娱乐社交：355 元。旅行储蓄：500 元。</p><p>核对：45 + 1050 + 150 + 100 + 355 + 500 = 2200，2200 − 2200 = 0。</p><p>公式：H2 输入 =SUMIF(C:C,F2,D:D)。</p><p>要点：先扣固定支出，吃饭按天数算，储蓄作为一项明确的分配，而不是“剩下的”；具体数字可以不同，但总和必须正好等于收入。</p></div>
-</div>
-
 <div class="howto">
   <div class="howto-label">今天就用 <em>Use It Today</em></div>
   <ol>

@@ -137,7 +137,7 @@ function layout({ title, content, desc = config.description, page = "", active =
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -524,7 +524,7 @@ fs.writeFileSync(
   path.join(outDir, "manifest.webmanifest"),
   JSON.stringify({
     name: config.title, short_name: config.title, description: config.description, lang: config.lang,
-    start_url: `${base}/`, scope: `${base}/`, display: "standalone", background_color: "#ffffff", theme_color: "#ffffff",
+    start_url: `${base}/`, scope: `${base}/`, display: "standalone", background_color: "#f4f1ea", theme_color: "#f4f1ea",
     icons: [192, 512].map((n) => ({ src: `${base}/icons/icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: "any" })),
   }, null, 2)
 );

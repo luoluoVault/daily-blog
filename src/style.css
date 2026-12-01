@@ -2,12 +2,12 @@
    日知录 · 典雅杂志风格:白纸、宋体、留白、细线
    ========================================================= */
 :root {
-  --paper: #ffffff;
-  --paper-2: #f6f6f5;
-  --ink: #1d1d1d;
-  --ink-2: #4b4b4b;
-  --muted: #8b8b8b;
-  --line: #e7e7e5;
+  --paper: #f4f1ea;
+  --paper-2: #ebe6dc;
+  --ink: #33302c;
+  --ink-2: #5a554e;
+  --muted: #8d877e;
+  --line: #ddd7cb;
   --accent: #24453a;
   --gold: #b8975a;
   --accent-soft: rgba(36, 69, 58, 0.07);
@@ -212,17 +212,25 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .post { max-width: 660px; margin: 0 auto; padding-top: 56px; }
 .post-head { text-align: center; padding-bottom: 40px; }
 .post-head .kicker { justify-content: center; }
-.post-head h1 { margin: 18px 0 0; font: 400 clamp(29px, 5.6vw, 42px)/1.45 var(--serif); letter-spacing: 0.04em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
-.post-head .dek { font-size: 17.5px; }
+.post-head h1 { margin: 18px 0 0; color: var(--accent); font: 400 clamp(32px, 8.4vw, 44px)/1.32 var(--serif); letter-spacing: 0.04em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
+.post-head .dek { font-size: 19px; line-height: 1.7; color: var(--ink-2); }
 .post-head .meta { justify-content: center; }
 .post-head .pairing { text-align: center; }
+/* 手机:文章开头像 Psyche 一样左对齐 */
+@media (max-width: 640px) {
+  .post-head { text-align: left; }
+  .post-head .kicker, .post-head .meta { justify-content: flex-start; }
+  .post-head .pairing { text-align: left; }
+  .post-head .post-actions { justify-content: flex-start; }
+  .post-head h1 { letter-spacing: 0.02em; }
+}
 .post .titlepage { margin-bottom: 40px; }
 .keypoints { padding: 36px 0 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 
 .prose { font-size: 18px; line-height: 1.75; color: var(--ink); zoom: var(--fs, 1); }
-/* 手机:正文一行 19 个字(按屏幕宽度算字号,两侧各留 24px;字号设置在此基础上放大缩小) */
-@media (max-width: 640px) { .prose { font-size: calc((100vw - 48px) / 19.5); } }
-.prose p { margin: 1em 0; text-align: start; }
+/* 手机:正文一行 17 个字(按屏幕宽度算字号,两侧各留 24px;字号设置在此基础上放大缩小) */
+@media (max-width: 640px) { .prose { font-size: calc((100vw - 48px) / 17.5); } }
+.prose p { margin: 1.5em 0; text-align: start; }
 /* 正文按字换行、左对齐:每行排满,字距全篇一致(不用两端对齐,避免个别行被拉松);整词不拆只留给标题和界面文字 */
 .prose p, .prose li, .prose dd, .brief li, .drill-q, .drill-ans p, .ba-pane p, .excerpt p, .dek { word-break: normal; line-break: strict; overflow-wrap: break-word; }
 .post .prose:not(.nodrop) > p:first-child::first-letter,
@@ -796,7 +804,7 @@ body.listening .prose :is(p, li, h4, dd) { cursor: pointer; }
 .fp-top.no-lead { grid-template-columns: 1fr; }
 .fp-lead { padding-right: 48px; }
 .fp-lead .kicker { color: var(--accent); }
-.fp-lead-title { margin: 14px 0 0; font: 700 clamp(30px, 4.6vw, 46px)/1.38 var(--serif); letter-spacing: 0.02em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
+.fp-lead-title { margin: 14px 0 0; color: var(--accent); font: 400 clamp(32px, 8.4vw, 46px)/1.32 var(--serif); letter-spacing: 0.02em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
 @media (hover: hover) { .fp-lead-link:hover .fp-lead-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 9px; } }
 .fp-lead .dek { font-size: 18px; color: var(--ink); }
 .fp-lead-body { margin-top: 18px; font-size: 16.5px; color: var(--ink-2); }

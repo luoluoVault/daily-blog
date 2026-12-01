@@ -479,8 +479,8 @@
     if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
     var dark = t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     [].forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) {
-      if (t === "auto") m.setAttribute("content", m.media.indexOf("dark") > -1 ? "#131313" : "#ffffff");
-      else m.setAttribute("content", dark ? "#131313" : "#ffffff");
+      if (t === "auto") m.setAttribute("content", m.media.indexOf("dark") > -1 ? "#131313" : "#f4f1ea");
+      else m.setAttribute("content", dark ? "#131313" : "#f4f1ea");
     });
   }
   function applySize(i) { root.style.setProperty("--fs", SIZES[i]); }

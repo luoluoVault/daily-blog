@@ -44,31 +44,6 @@ source: 各大 AI 模型厂商公开的提示词写作指南（给出角色、�
 <p><b>第 3 轮，复查。</b>把改后的段落贴回去：“这是我修改后的版本，刚才指出的问题解决了吗？还有没有新的问题？同样不要改写。”</p>
 <p><b>常见错误</b>：AI 给出的意见全部照单全收。它可能误读你的论点，也可能编造不存在的文献或数据。涉及事实、引用和数字的意见，一定回到原始资料核对；和老师的要求冲突时，以老师为准。</p>
 
-<h4 class="mini">示范：同一个请求，改前和改后</h4>
-
-<figure class="ba">
-  <div class="seg-tabs" role="tablist"><button type="button" role="tab">改前</button><button type="button" role="tab">改后</button></div>
-  <div class="ba-pane"><p>帮我改一下这篇作业，改得更好一点。（贴上全文）</p><span class="note">问题：没有角色、没有评分标准，也没有限制。AI 会直接重写全文，你学不到东西，交上去还可能违反课程规定。</span></div>
-  <div class="ba-pane"><p><mark>你是一位大学写作中心的辅导老师，你的工作是帮学生发现问题，而不是替他们修改。</mark></p><p><mark>这是我《传播学概论》的期中作业，要求是：1500 字，分析一个品牌的社交媒体传播策略，评分重点是论点是否清楚、证据是否充分。</mark></p><p><mark>请找出这篇作业最主要的 3 个问题，按严重程度排序，每个问题指出在哪一段、为什么是问题。</mark></p><p><mark>不要改写我的原文，不要给出修改后的句子或段落。</mark></p><p>（贴上全文）</p><span class="note">改动：四个要素齐全；把课程的评分标准告诉它，意见才会对准老师看重的地方；限制写在最后，单独一行，最不容易被忽略。</span></div>
-  <figcaption>点“改后”对照看，高亮的是提示词的四个要素。</figcaption>
-</figure>
-
-<div class="formula fill" data-key="aiprompt">
-  <div class="formula-label">第 1 轮提示词模板 <em>Feedback Prompt</em></div>
-  <p>你是一位<input class="slot" placeholder="角色，如：写作中心辅导老师">。这是我<input class="slot" placeholder="课程和作业名">，评分重点是<input class="slot" placeholder="评分标准">。请找出最主要的 3 个问题，按严重程度排序，说明在哪里、为什么。不要改写我的原文。</p>
-  <small>填好后复制到你常用的 AI 工具里，只保存在这台设备上。</small>
-</div>
-
-<h4 class="mini">练一练</h4>
-
-<div class="drill" data-key="aifb1">
-  <div class="drill-label">练一练 <em>Practice</em></div>
-  <p class="drill-q">AI 在第 1 轮里告诉你：“问题 1：第二段的论点不清楚，读者不知道你认为这个品牌的策略是成功还是失败。”写出你的第 2 轮追问。</p>
-  <textarea class="drill-in" placeholder="写下你的追问"></textarea>
-  <button type="button" class="drill-btn">看参考答案</button>
-  <div class="drill-ans" hidden><b>参考答案</b><p>“关于问题 1：第二段里，哪几句话让你觉得我的立场不清楚？一个立场清楚的论点句，一般需要包含哪些要素？我改完以后，可以用什么问题检查自己是否改好了？请不要直接给出改写后的句子。”</p><p>要点：问“哪里”，定位问题；问“标准”，学会判断方法；问“怎么检查”，以后不用 AI 也能自查；最后重申限制，防止它顺手替你写。</p></div>
-</div>
-
 <div class="howto">
   <div class="howto-label">今天就用 <em>Use It Today</em></div>
   <ol>
