@@ -194,6 +194,7 @@ ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS
   <div class="set-head"><b>阅读设置</b><button type="button" data-set-close>完成</button></div>
   <div class="set-row"><span class="set-label">字号</span><div class="set-size"><button type="button" data-fs="-" aria-label="缩小字号">A</button><div class="set-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button type="button" data-fs="+" aria-label="放大字号">A</button></div></div>
   <div class="set-row"><span class="set-label">外观</span><div class="seg" role="radiogroup" aria-label="外观"><i class="seg-thumb" aria-hidden="true"></i><button type="button" role="radio" data-theme="light">浅色</button><button type="button" role="radio" data-theme="auto">自动</button><button type="button" role="radio" data-theme="dark">深色</button></div></div>
+  <div class="set-row"><span class="set-label">朗读速度</span><div class="set-size set-rate"><button type="button" data-lr="-" aria-label="慢一点">−</button><b class="set-rate-val">1×</b><button type="button" data-lr="+" aria-label="快一点">+</button></div></div>
 </div>
 </body>
 </html>

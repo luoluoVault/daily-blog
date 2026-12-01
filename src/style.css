@@ -683,9 +683,9 @@ html:active-view-transition-type(back)::view-transition-new(root) { animation: 0
 .set-head { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
 .set-head b { font: 400 12px/1 var(--sans); letter-spacing: 0.36em; color: var(--ink); }
 .set-head button { background: none; border: 0; padding: 4px 2px; cursor: pointer; font: 400 15px/1 var(--sans); color: var(--ink); }
-.set-row { display: grid; grid-template-columns: 3.4em 1fr; align-items: center; gap: 14px; padding: 16px 0; }
+.set-row { display: grid; grid-template-columns: 5.6em 1fr; align-items: center; gap: 14px; padding: 16px 0; }
 .set-row + .set-row { border-top: 1px solid var(--line); }
-.set-label { font: 400 13px/1 var(--sans); letter-spacing: 0.16em; color: var(--muted); }
+.set-label { white-space: nowrap; font: 400 13px/1 var(--sans); letter-spacing: 0.16em; color: var(--muted); }
 .set-size { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 44px; border-radius: 10px; background: var(--paper-2); }
 .set-size button { height: 100%; background: none; border: 0; cursor: pointer; color: var(--ink); font-family: var(--serif); }
 .set-size button:first-child { font-size: 13px; } .set-size button:last-child { font-size: 21px; }
@@ -693,6 +693,9 @@ html:active-view-transition-type(back)::view-transition-new(root) { animation: 0
 .set-dots { display: flex; justify-content: center; align-items: center; gap: 12px; }
 .set-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background-color 0.3s, transform 0.4s var(--ease); }
 .set-dots i.on { background: var(--ink); transform: scale(1.35); }
+.set-rate button:first-child, .set-rate button:last-child { font-size: 20px; }
+.set-rate-val { text-align: center; font: italic 400 17px/1 var(--display); color: var(--ink); }
+body.listening .prose :is(p, li, h4, dd) { cursor: pointer; }
 .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; height: 36px; border-radius: 9px; background: var(--paper-2); }
 .seg button { position: relative; z-index: 1; background: none; border: 0; cursor: pointer; font: 400 13.5px/1 var(--sans); color: var(--ink-2); transition: color 0.3s; }
 .seg button[aria-checked="true"] { color: var(--ink); font-weight: 600; }

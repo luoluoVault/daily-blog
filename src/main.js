@@ -519,6 +519,26 @@
         window.scrollTo(0, y * (root.scrollHeight - innerHeight));
       });
     });
+    // 默认朗读速度:存一次,所有文章都按它读;正在朗读时立即生效
+    var LR = [1, 1.25, 1.5, 1.75, 2, 2.5, 3], lrVal = sheet.querySelector(".set-rate-val");
+    function lrGet() { try { var r = parseFloat(localStorage.getItem("dbs:listen-rate")); if (LR.indexOf(r) > -1) return LR.indexOf(r); } catch (e) {} return 0; }
+    function lrPaint() {
+      var i = lrGet();
+      if (lrVal) lrVal.textContent = LR[i] + "×";
+      var minus = sheet.querySelector('[data-lr="-"]'), plus = sheet.querySelector('[data-lr="+"]');
+      if (minus) minus.disabled = i === 0;
+      if (plus) plus.disabled = i === LR.length - 1;
+    }
+    [].forEach.call(sheet.querySelectorAll("[data-lr]"), function (b) {
+      b.addEventListener("click", function () {
+        var i = Math.max(0, Math.min(LR.length - 1, lrGet() + (b.dataset.lr === "+" ? 1 : -1)));
+        try { localStorage.setItem("dbs:listen-rate", String(LR[i])); } catch (e) {}
+        lrPaint();
+        document.dispatchEvent(new CustomEvent("dbs:listen-rate"));
+      });
+    });
+    btn.addEventListener("click", lrPaint);
+    lrPaint();
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { applyTheme(theme); });
     paint();
   }
@@ -728,26 +748,34 @@
   pickVoice();
   if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice);
 
-  // 网页朗读不受系统“语速”设置影响,只认这里的 rate;苹果设备上同样的数值听起来更慢,所以档位放宽到 3×,并记住读者的选择
-  var RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3], idx = -1, playing = false, bar = null, fails = 0;
-  var rate = 0;
-  try { var savedRate = parseFloat(localStorage.getItem("dbs:listen-rate")); if (RATES.indexOf(savedRate) > -1) rate = RATES.indexOf(savedRate); } catch (e) {}
+  // 网页朗读不受系统“语速”设置影响,只认这里的 rate;苹果设备上同样的数值听起来更慢,所以档位放宽到 3×。
+  // 默认速度在“Aa 阅读设置”里设一次即可;播放中改速度、暂停再继续,都从刚才读到的那个词接着读,不重读整段。
+  var RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3], idx = -1, pos = 0, playing = false, bar = null, fails = 0, cur = null;
+  function savedRate() {
+    try { var r = parseFloat(localStorage.getItem("dbs:listen-rate")); if (RATES.indexOf(r) > -1) return RATES.indexOf(r); } catch (e) {}
+    return 0;
+  }
+  var rate = savedRate();
+  function setRate(i, persist) {
+    rate = i;
+    if (persist) { try { localStorage.setItem("dbs:listen-rate", String(RATES[rate])); } catch (e) {} }
+    if (bar) bar.querySelector(".pl-rate").textContent = RATES[rate] + "×";
+    if (playing) restartHere(); // 从当前词接着读
+  }
+  document.addEventListener("dbs:listen-rate", function () { var r = savedRate(); if (r !== rate) setRate(r, false); });
+  function textOf(i) { return blocks[i].textContent.replace(/\s+/g, " ").trim(); }
   function label(i) {
-    for (var j = i; j >= 0; j--) if (/^H[23]$/.test(blocks[j].tagName)) return blocks[j].getAttribute("data-toc") || blocks[j].textContent;
+    for (var j = i; j >= 0; j--) if (/^H[234]$/.test(blocks[j].tagName)) return blocks[j].getAttribute("data-toc") || blocks[j].textContent;
     return "导读";
   }
   function ui() {
     if (!bar) {
       bar = document.createElement("div");
       bar.className = "player";
-      bar.innerHTML = '<button type="button" class="pl-toggle" aria-label="暂停"></button><div class="pl-info"><small>正在朗读</small><b></b></div><button type="button" class="pl-rate">' + RATES[rate] + '×</button><button type="button" class="pl-close" aria-label="停止朗读">×</button><i class="pl-bar"></i>';
+      bar.innerHTML = '<button type="button" class="pl-toggle" aria-label="暂停"></button><div class="pl-info"><small>正在朗读 · 轻点段落可跳读</small><b></b></div><button type="button" class="pl-rate" aria-label="朗读速度">' + RATES[rate] + '×</button><button type="button" class="pl-close" aria-label="停止朗读">×</button><i class="pl-bar"></i>';
       document.body.appendChild(bar);
-      bar.querySelector(".pl-toggle").addEventListener("click", function () { playing ? pause() : play(idx); });
-      bar.querySelector(".pl-rate").addEventListener("click", function () {
-        rate = (rate + 1) % RATES.length; this.textContent = RATES[rate] + "×";
-        try { localStorage.setItem("dbs:listen-rate", String(RATES[rate])); } catch (e) {}
-        if (playing) { synth.cancel(); speak(idx); }
-      });
+      bar.querySelector(".pl-toggle").addEventListener("click", function () { playing ? pause() : resume(); });
+      bar.querySelector(".pl-rate").addEventListener("click", function () { setRate((rate + 1) % RATES.length, true); });
       bar.querySelector(".pl-close").addEventListener("click", stop);
       requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add("show"); }); });
       document.body.classList.add("listening");
@@ -757,39 +785,57 @@
     bar.querySelector(".pl-info b").textContent = label(Math.max(idx, 0));
     bar.style.setProperty("--p", Math.max(0, idx + 1) / blocks.length);
   }
-  function mark(i) {
+  function mark(i, scroll) {
     blocks.forEach(function (b) { b.classList.remove("reading"); });
     if (!blocks[i]) return;
     blocks[i].classList.add("reading");
+    if (!scroll) return;
     var r = blocks[i].getBoundingClientRect();
     if (r.top < 90 || r.bottom > innerHeight - 120) window.scrollTo({ top: r.top + scrollY - innerHeight * 0.3, behavior: reduce ? "auto" : "smooth" });
   }
-  function speak(i) {
+  // 从第 i 段的第 from 个字开始读
+  function speak(i, from) {
     if (i >= blocks.length) { stop(); toast("全文朗读完毕"); return; }
-    idx = i; mark(i); ui();
-    var u = new SpeechSynthesisUtterance(blocks[i].textContent.replace(/\s+/g, " ").trim());
+    var changed = i !== idx;
+    idx = i; pos = from || 0; mark(i, changed || !from); ui();
+    var full = textOf(i), start = pos;
+    var u = new SpeechSynthesisUtterance(full.slice(start));
+    cur = u;
     u.lang = "zh-CN"; if (voice) u.voice = voice; u.rate = RATES[rate];
-    u.onend = function () { fails = 0; if (playing && idx === i) speak(i + 1); };
+    u.onboundary = function (e) { if (cur === u && typeof e.charIndex === "number") pos = start + e.charIndex; };
+    u.onend = function () { if (cur !== u) return; fails = 0; if (playing) speak(i + 1, 0); };
     u.onerror = function (e) {
-      if (e.error === "interrupted" || e.error === "canceled" || !playing || idx !== i) return;
+      if (cur !== u || e.error === "interrupted" || e.error === "canceled" || !playing) return;
       if (++fails >= 2) { stop(); toast("这台设备暂时无法朗读"); return; } // 没有可用语音时不要一路跳到结尾
-      speak(i + 1);
+      speak(i + 1, 0);
     };
     synth.speak(u);
   }
+  function hush() { cur = null; synth.cancel(); }
+  function restartHere() { hush(); speak(idx, pos); }
   function firstVisible() {
     for (var i = 0; i < blocks.length; i++) if (blocks[i].getBoundingClientRect().bottom > 100) return i;
     return 0;
   }
-  function play(from) { playing = true; synth.cancel(); speak(from >= 0 ? from : firstVisible()); }
-  function pause() { playing = false; synth.cancel(); ui(); }
+  function play(from) { playing = true; hush(); speak(from >= 0 ? from : firstVisible(), 0); }
+  function resume() { playing = true; hush(); speak(Math.max(idx, 0), pos); }
+  function pause() { playing = false; hush(); ui(); }
   function stop() {
-    playing = false; synth.cancel(); idx = -1;
+    playing = false; hush(); idx = -1; pos = 0;
     blocks.forEach(function (b) { b.classList.remove("reading"); });
     if (bar) { bar.classList.remove("show"); var old = bar; bar = null; setTimeout(function () { old.remove(); }, 500); }
     document.body.classList.remove("listening");
   }
-  listen.addEventListener("click", function () { if (bar) { playing ? pause() : play(idx); } else play(-1); });
+  listen.addEventListener("click", function () { if (bar) { playing ? pause() : resume(); } else play(-1); });
+  // 朗读中轻点任意段落,从那一段开始读
+  prose.addEventListener("click", function (e) {
+    if (!bar || e.target.closest("a, button, input, textarea, select, label, summary, figure, .drill, .formula, .tracker")) return;
+    var sel = window.getSelection && String(window.getSelection());
+    if (sel) return;
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i] === e.target || blocks[i].contains(e.target)) { play(i); return; }
+    }
+  });
   window.addEventListener("pagehide", function () { synth.cancel(); });
 })();
 
