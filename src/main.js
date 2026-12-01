@@ -728,7 +728,10 @@
   pickVoice();
   if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice);
 
-  var RATES = [1, 1.25, 1.5], rate = 0, idx = -1, playing = false, bar = null, fails = 0;
+  // 网页朗读不受系统“语速”设置影响,只认这里的 rate;苹果设备上同样的数值听起来更慢,所以档位放宽到 3×,并记住读者的选择
+  var RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3], idx = -1, playing = false, bar = null, fails = 0;
+  var rate = 0;
+  try { var savedRate = parseFloat(localStorage.getItem("dbs:listen-rate")); if (RATES.indexOf(savedRate) > -1) rate = RATES.indexOf(savedRate); } catch (e) {}
   function label(i) {
     for (var j = i; j >= 0; j--) if (/^H[23]$/.test(blocks[j].tagName)) return blocks[j].getAttribute("data-toc") || blocks[j].textContent;
     return "导读";
@@ -737,11 +740,12 @@
     if (!bar) {
       bar = document.createElement("div");
       bar.className = "player";
-      bar.innerHTML = '<button type="button" class="pl-toggle" aria-label="暂停"></button><div class="pl-info"><small>正在朗读</small><b></b></div><button type="button" class="pl-rate">1×</button><button type="button" class="pl-close" aria-label="停止朗读">×</button><i class="pl-bar"></i>';
+      bar.innerHTML = '<button type="button" class="pl-toggle" aria-label="暂停"></button><div class="pl-info"><small>正在朗读</small><b></b></div><button type="button" class="pl-rate">' + RATES[rate] + '×</button><button type="button" class="pl-close" aria-label="停止朗读">×</button><i class="pl-bar"></i>';
       document.body.appendChild(bar);
       bar.querySelector(".pl-toggle").addEventListener("click", function () { playing ? pause() : play(idx); });
       bar.querySelector(".pl-rate").addEventListener("click", function () {
         rate = (rate + 1) % RATES.length; this.textContent = RATES[rate] + "×";
+        try { localStorage.setItem("dbs:listen-rate", String(RATES[rate])); } catch (e) {}
         if (playing) { synth.cancel(); speak(idx); }
       });
       bar.querySelector(".pl-close").addEventListener("click", stop);
