@@ -296,7 +296,7 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .ch-no { grid-row: span 2; font: italic 400 52px/0.85 var(--display); color: var(--accent); }
 .prose .ch-head h3 { margin: 0; font-size: 21px; line-height: 1.5; }
 .ch-en { margin: 6px 0 0; font: italic 400 14.5px/1.45 var(--display); color: var(--muted); }
-.prose h4.mini { margin: 2.2em 0 0.4em; font: 700 18px/1.6 var(--serif); letter-spacing: 0.04em; color: var(--ink); }
+.prose h4.mini { margin: 3.2em 0 1.4em; font: 700 18px/1.6 var(--serif); letter-spacing: 0.04em; color: var(--ink); }
 
 /* 核心论点 */
 .prose .thesis { margin: 1.4em 0 1.8em; padding-left: 18px; border-left: 2px solid var(--accent); font-size: 1.1em; line-height: 1.9; }
