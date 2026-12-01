@@ -392,7 +392,7 @@
   var TYPES = [
     ["hl", ".toc-list a, .row .press, .post-nav a"],
     ["dim", ".st-play, .mt-btn.ghost, .rs-btns button[data-act=reset], .qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
-    ["scale", ".to-opts button, .rs-btns button:not([data-act=reset]), .mt-btn:not(.ghost), .seg-tabs button, .opt, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
+    ["scale", ".drill-btn, .to-opts button, .rs-btns button:not([data-act=reset]), .mt-btn:not(.ghost), .seg-tabs button, .opt, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
   ];
   var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
   function typeOf(el) { for (var i = 0; i < TYPES.length; i++) if (el.matches(TYPES[i][1])) return TYPES[i][0]; }
@@ -984,5 +984,43 @@
     }
     r.addEventListener("input", draw);
     draw();
+  });
+})();
+
+// 技能课组件:改前/改后对照、练一练
+(function () {
+  var $$ = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 改前 / 改后:<figure class="ba"> + .seg-tabs + 两个 .ba-pane
+  $$("figure.ba").forEach(function (fig) {
+    var tabs = $$(".seg-tabs button", fig), panes = $$(".ba-pane", fig), cur = -1;
+    function show(i) {
+      if (i === cur) return;
+      tabs.forEach(function (b, j) { b.classList.toggle("on", j === i); b.setAttribute("aria-selected", j === i); });
+      panes.forEach(function (p, j) { p.hidden = j !== i; });
+      if (cur >= 0 && !reduce && panes[i].animate) panes[i].animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
+      cur = i;
+    }
+    tabs.forEach(function (b, i) { b.addEventListener("click", function () { show(i); }); });
+    show(0);
+  });
+
+  // 练一练:<div class="drill" data-key> 写下答案(保存在本机),再看参考答案
+  $$(".drill").forEach(function (box) {
+    var inp = box.querySelector(".drill-in"), btn = box.querySelector(".drill-btn"), ans = box.querySelector(".drill-ans");
+    var key = "dbs:drill:" + location.pathname + ":" + (box.dataset.key || "");
+    if (inp) {
+      try { inp.value = localStorage.getItem(key) || ""; } catch (e) {}
+      inp.addEventListener("input", function () { try { localStorage.setItem(key, inp.value); } catch (e) {} });
+    }
+    if (!btn || !ans) return;
+    btn.addEventListener("click", function () {
+      var open = ans.hidden;
+      ans.hidden = !open;
+      btn.textContent = open ? "收起参考答案" : "看参考答案";
+      box.classList.toggle("revealed", open);
+      if (open && !reduce && ans.animate) ans.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
   });
 })();

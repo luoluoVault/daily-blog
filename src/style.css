@@ -1017,3 +1017,26 @@ html:active-view-transition-type(back)::view-transition-new(root) { animation: 0
 .brief li::before { content: counter(list-item); position: absolute; left: 0; font: italic 400 15px var(--display, serif); color: var(--gold, var(--accent)); }
 .brief li:first-child::before { top: 0; }
 .brief b { font-weight: 700; }
+
+/* 技能课:改前/改后、练一练 */
+.ba { margin: 30px 0; padding: 20px 22px; border: 1px solid var(--line); }
+.ba .seg-tabs { margin-top: 0; }
+.ba-pane { font-size: 15.5px; line-height: 1.85; }
+.ba-pane p { margin: 0 0 0.6em; }
+.ba-pane p:last-child { margin-bottom: 0; }
+.ba-pane .note { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font: 400 13px/1.7 var(--sans); color: var(--muted); }
+.ba-pane mark { background: none; color: inherit; box-shadow: inset 0 -0.45em 0 color-mix(in srgb, var(--gold) 28%, transparent); }
+.ba-pane s { color: var(--muted); }
+.ba figcaption { margin-top: 14px; }
+.drill { margin: 30px 0; padding: 20px 22px; border: 1px solid var(--line); border-left: 2px solid var(--gold); }
+.drill-label { font: 400 12px/1.4 var(--sans); letter-spacing: 0.24em; color: var(--accent); margin-bottom: 10px; }
+.drill-label em { margin-left: 8px; font: italic 400 13px var(--display); letter-spacing: 0; color: var(--muted); }
+.drill-q { margin: 0 0 12px; font-size: 15.5px; line-height: 1.8; }
+.drill-in { display: block; width: 100%; min-height: 96px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.7; resize: vertical; }
+.drill-in:focus { outline: none; border-color: var(--accent); }
+.drill-btn { margin-top: 12px; padding: 8px 18px; border: 1px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 400 13px/1.2 var(--sans); letter-spacing: 0.08em; cursor: pointer; }
+.drill.revealed .drill-btn { border-color: var(--line); color: var(--muted); }
+.drill-ans { margin-top: 14px; padding: 14px 16px; background: var(--paper-2); font-size: 15px; line-height: 1.8; }
+.drill-ans p { margin: 0 0 0.5em; }
+.drill-ans p:last-child { margin: 0; }
+.drill-ans > b:first-child { display: block; margin-bottom: 4px; font: 400 12px/1.4 var(--sans); letter-spacing: 0.2em; color: var(--accent); }

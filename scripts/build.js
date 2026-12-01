@@ -14,9 +14,9 @@ const base = (process.env.BASE_URL ?? config.baseUrl ?? "").replace(/\/$/, "");
 // 栏目:front matter 里的 category 填中文名
 // 报纸版面:短文的 section 填其中之一;深度阅读(book)固定属于“读书”
 const CATS = [
-  ["business", "商业"], ["tech", "科技"], ["ai", "AI"], ["science", "科学"],
-  ["thinking", "思维"], ["decisions", "决策"], ["work", "职场"], ["communication", "沟通"], ["learning", "学习"],
-  ["money", "理财"], ["health", "健康"], ["psychology", "心理"], ["books", "读书"],
+  ["learning", "学习"], ["expression", "表达"], ["communication", "沟通"], ["ai", "AI"], ["productivity", "效率"], ["habits", "习惯"], ["psychology", "心理"], ["money", "理财"],
+  ["business", "商业"], ["tech", "科技"], ["science", "科学"],
+  ["thinking", "思维"], ["decisions", "决策"], ["work", "职场"], ["health", "健康"], ["books", "读书"],
 ];
 const catSlug = (name) => (CATS.find((c) => c[1] === name) || [])[0];
 
