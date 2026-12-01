@@ -229,7 +229,7 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .excerpt:not(.nodrop) > p:first-child::first-letter { float: left; font: 400 3.3em/0.95 var(--serif); margin: 0.12em 0.14em 0 0; }
 .prose h2 { margin: 3.2em 0 0.8em; font: 700 21px/1.6 var(--serif); letter-spacing: 0.08em; text-align: center; }
 .prose h2::before { content: ""; display: block; width: 28px; height: 1px; margin: 0 auto 22px; background: var(--ink); }
-.prose h3 { margin: 2.4em 0 0.5em; font: 700 19px/1.6 var(--serif); letter-spacing: 0.04em; }
+.prose h3 { margin: 2.2em 0 0.95em; font: 400 1.55em/1.32 var(--serif); letter-spacing: 0.02em; color: var(--accent); }
 .prose h2, .prose h3 { scroll-margin-top: 80px; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 .prose h4 { margin: 1.6em 0 0.2em; font: 400 14px/1.6 var(--sans); letter-spacing: 0.16em; color: var(--muted); }
 .prose strong { font-weight: 700; }
@@ -296,7 +296,8 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .ch-no { grid-row: span 2; font: italic 400 52px/0.85 var(--display); color: var(--accent); }
 .prose .ch-head h3 { margin: 0; font-size: 21px; line-height: 1.5; }
 .ch-en { margin: 6px 0 0; font: italic 400 14.5px/1.45 var(--display); color: var(--muted); }
-.prose h4.mini { margin: 3.2em 0 1.4em; font: 700 18px/1.6 var(--serif); letter-spacing: 0.04em; color: var(--ink); }
+/* 小标题:参照 Psyche,大号、常规字重、墨绿,标题内行距紧,上下留白宽 */
+.prose h4.mini { margin: 2.2em 0 0.95em; font: 400 1.55em/1.32 var(--serif); letter-spacing: 0.02em; color: var(--accent); text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 
 /* 核心论点 */
 .prose .thesis { margin: 1.4em 0 1.8em; padding-left: 18px; border-left: 2px solid var(--accent); font-size: 1.1em; line-height: 1.9; }
