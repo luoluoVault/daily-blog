@@ -123,6 +123,9 @@ main { padding-bottom: 24px; min-height: 70vh; word-break: keep-all; overflow-wr
 .kicker .dl::before { content: ""; display: inline-block; width: 1px; height: 10px; margin-right: 12px; background: var(--line); vertical-align: -1px; }
 .kicker a:hover { color: var(--ink); }
 .dek { margin: 0.6em 0 0; font-size: 17px; line-height: 1.95; color: var(--ink-2); }
+/* 副标题:主标题下面一行,说清“具体是什么” */
+.subtitle { margin: 12px 0 0; font: 400 clamp(20px, 5.6vw, 25px)/1.5 var(--serif); letter-spacing: 0.02em; color: var(--ink); text-wrap: pretty; }
+.subtitle.sm { margin-top: 6px; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
 .meta { display: flex; flex-wrap: wrap; justify-content: inherit; gap: 4px 18px; margin-top: 18px; font: 400 13px/1.6 var(--sans); color: var(--muted); letter-spacing: 0.04em; }
 .pairing { margin-top: 8px; font: 400 13px/1.6 var(--sans); color: var(--muted); letter-spacing: 0.06em; }
 .pairing em { margin-right: 10px; font: italic 400 14px/1 var(--display); color: var(--accent); letter-spacing: 0.02em; }
@@ -212,8 +215,8 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .post { max-width: 660px; margin: 0 auto; padding-top: 56px; }
 .post-head { text-align: center; padding-bottom: 40px; }
 .post-head .kicker { justify-content: center; }
-.post-head h1 { margin: 18px 0 0; color: var(--accent); font: 400 clamp(32px, 8.4vw, 44px)/1.32 var(--serif); letter-spacing: 0.04em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
-.post-head .dek { font-size: 19px; line-height: 1.7; color: var(--ink-2); }
+.post-head h1 { margin: 18px 0 0; color: var(--accent); font: 400 clamp(38px, 10.5vw, 54px)/1.25 var(--serif); letter-spacing: 0.04em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
+.post-head .dek { margin-top: 18px; font-size: 16.5px; line-height: 1.8; color: var(--muted); }
 .post-head .meta { justify-content: center; }
 .post-head .pairing { text-align: center; }
 /* 手机:文章开头像 Psyche 一样左对齐 */
@@ -804,7 +807,7 @@ body.listening .prose :is(p, li, h4, dd) { cursor: pointer; }
 .fp-top.no-lead { grid-template-columns: 1fr; }
 .fp-lead { padding-right: 48px; }
 .fp-lead .kicker { color: var(--accent); }
-.fp-lead-title { margin: 14px 0 0; color: var(--accent); font: 400 clamp(32px, 8.4vw, 46px)/1.32 var(--serif); letter-spacing: 0.02em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
+.fp-lead-title { margin: 14px 0 0; color: var(--accent); font: 400 clamp(38px, 10.5vw, 54px)/1.25 var(--serif); letter-spacing: 0.02em; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
 @media (hover: hover) { .fp-lead-link:hover .fp-lead-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 9px; } }
 .fp-lead .dek { font-size: 18px; color: var(--ink); }
 .fp-lead-body { margin-top: 18px; font-size: 16.5px; color: var(--ink-2); }

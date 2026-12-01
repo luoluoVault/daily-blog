@@ -240,6 +240,7 @@ const posts = fs
     return {
       slug,
       title: meta.title || slug,
+      subtitle: meta.subtitle || "",
       date: meta.date || slug.slice(0, 10),
       book: meta.book || "",
       bookAuthor: meta.bookAuthor || "",
@@ -290,6 +291,16 @@ if (fs.existsSync(path.join(root, "CNAME"))) fs.copyFileSync(path.join(root, "CN
 for (const f of ["style.css", "main.js"]) fs.copyFileSync(path.join(root, "src", f), path.join(outDir, f));
 
 const bookName = (p) => (p.book ? `《${esc(p.book)}》` : "");
+// 主标题 + 副标题:front matter 没写 subtitle 时,把“主标题：说明”按第一个全角冒号拆开
+for (const p of posts) {
+  if (!p.subtitle && p.title.includes("：")) {
+    const i = p.title.indexOf("：");
+    p.subtitle = p.title.slice(i + 1).trim();
+    p.title = p.title.slice(0, i).trim();
+  }
+}
+const sub = (p, cls = "subtitle") => (p.subtitle ? `<p class="${cls}">${esc(p.subtitle)}</p>` : "");
+const fullTitle = (p) => (p.subtitle ? `${p.title}：${p.subtitle}` : p.title);
 const catLink = (p) => (p.section && catSlug(p.section) ? `<a href="${catUrl(catSlug(p.section))}">${esc(p.section)}</a>` : "");
 const pointsList = (p) =>
   (p.points.length ? p.points : p.toc.filter((t) => t.level === 3).slice(0, 6).map((t) => t.text))
@@ -306,6 +317,7 @@ ${list
       <div class="row-meta"><span class="num">${no(p.issue)}</span><span>${esc(cnDate(p.date, false))}</span>${p.section ? `<span class="cat">${esc(p.section)}</span>` : ""}</div>
       <div class="row-main">
         <h3>${esc(p.title)}</h3>
+        ${sub(p, "subtitle sm")}
         <div class="row-book">${p.type === "book" ? `${bookName(p)}${p.bookEn ? ` <em>${esc(p.bookEn)}</em>` : ""}${p.bookAuthor ? ` · ${esc(p.bookAuthor)}` : ""}` : "新知短文"}<span>约 ${p.minutes} 分钟</span><span class="read-progress" data-progress="${url(p)}"></span></div>
         <p>${esc(p.summary)}</p>
       </div>
@@ -343,6 +355,7 @@ function frontPage(ed) {
     ? `<article class="fp-lead reveal">
     <div class="kicker">头条${lead.section ? ` · ${esc(lead.section)}` : ""}${lead.dateline ? `<span class="dl">${esc(lead.dateline)}</span>` : ""}</div>
     <a class="fp-lead-link" href="${url(lead)}"><h2 class="fp-lead-title">${esc(lead.title)}</h2></a>
+    ${sub(lead)}
     <p class="dek">${esc(lead.summary)}</p>
     <div class="fp-lead-body prose excerpt nodrop">${lead.excerpt}</div>
     <div class="meta"><span>约 ${lead.minutes} 分钟</span><span class="read-progress" data-progress="${url(lead)}"></span></div>
@@ -373,6 +386,7 @@ ${others
     (s) => `  <article class="fp-item reveal"><a class="press" href="${url(s)}">
     <div class="kicker">${esc(s.section || "新知")}${s.dateline ? `<span class="dl">${esc(s.dateline)}</span>` : ""}</div>
     <h3>${esc(s.title)}</h3>
+    ${sub(s, "subtitle sm")}
     <p>${esc(s.summary)}</p>
     <div class="meta"><span>约 ${s.minutes} 分钟</span><span class="read-progress" data-progress="${url(s)}"></span></div>
   </a></article>`
@@ -387,7 +401,7 @@ ${others
     <a class="fp-book-tp press" href="${url(book)}">${titlePage(book)}</a>
     <div class="fp-book-text">
       <div class="kicker">读书 · 全书精华</div>
-      <a href="${url(book)}"><h3>${esc(book.title)}</h3></a>
+      <a href="${url(book)}"><h3>${esc(book.title)}</h3></a>${sub(book, "subtitle sm")}
       <p class="dek">${esc(book.summary)}</p>
       <div class="meta">${bookName(book)}${book.bookAuthor ? ` ${esc(book.bookAuthor)} 著` : ""}<span>约 ${book.minutes} 分钟</span><span class="read-progress" data-progress="${url(book)}"></span></div>
       <div class="pairing"><em>Pairing</em>佐读 · ${pairing(book.minutes)}</div>
@@ -485,6 +499,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
   <header class="post-head">
     <div class="kicker">${isBook ? "深度阅读 · 读书" : catLink(p) || "新知"}${!isBook && p.dateline ? `<span class="dl">${esc(p.dateline)}</span>` : ""}<span class="num">${no(p.issue)}</span></div>
     <h1>${esc(p.title)}</h1>
+    ${sub(p)}
     <p class="dek">${esc(p.summary)}</p>
     <div class="meta">${isBook ? `${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""}` : ""}<span>${esc(cnDate(p.date, false))}</span><span>约 ${p.minutes} 分钟</span></div>
     <div class="pairing"><em>Pairing</em>佐读 · ${pairing(p.minutes)}</div>
@@ -501,7 +516,7 @@ ${tocHtml}
 ${nav}`;
   fs.writeFileSync(
     path.join(outDir, "posts", `${p.slug}.html`),
-    layout({ title: `${p.title} · ${config.title}`, content, desc: p.summary, path: `/posts/${p.slug}.html`, page: "is-inner is-post", active: catSlug(p.section) || "" })
+    layout({ title: `${fullTitle(p)} · ${config.title}`, content, desc: p.summary, path: `/posts/${p.slug}.html`, page: "is-inner is-post", active: catSlug(p.section) || "" })
   );
 });
 
@@ -569,7 +584,7 @@ const siteUrl = process.env.SITE_URL || "";
 const items = posts
   .slice(0, 20)
   .map(
-    (p) => `<item><title>${esc(p.title)}</title><link>${siteUrl}${url(p)}</link><guid>${siteUrl}${url(p)}</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate><description>${esc(p.summary)}</description></item>`
+    (p) => `<item><title>${esc(fullTitle(p))}</title><link>${siteUrl}${url(p)}</link><guid>${siteUrl}${url(p)}</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate><description>${esc(p.summary)}</description></item>`
   )
   .join("\n");
 fs.writeFileSync(
