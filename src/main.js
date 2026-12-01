@@ -391,7 +391,7 @@
   // 三类反馈,按顺序匹配(越具体越靠前)
   var TYPES = [
     ["hl", ".toc-list a, .row .press, .post-nav a"],
-    ["dim", ".st-play, .mt-btn.ghost, .rs-btns button[data-act=reset], .qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
+    ["dim", ".bar-listen, .st-play, .mt-btn.ghost, .rs-btns button[data-act=reset], .qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
     ["scale", ".drill-btn, .to-opts button, .rs-btns button:not([data-act=reset]), .mt-btn:not(.ghost), .seg-tabs button, .opt, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
   ];
   var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
@@ -729,7 +729,8 @@
   // ---------- 听书 ----------
   var listen = document.querySelector(".act-listen"), prose = document.querySelector(".post .prose");
   var synth = window.speechSynthesis;
-  if (!listen || !prose || !synth || !window.SpeechSynthesisUtterance) { if (listen) listen.remove(); return; }
+  var barListen = document.querySelector(".bar-listen");
+  if (!listen || !prose || !synth || !window.SpeechSynthesisUtterance) { if (listen) listen.remove(); if (barListen) barListen.remove(); return; }
   var blocks = [].slice.call(prose.querySelectorAll("h2, h3, h4, p, li, dd, .law b"))
     .filter(function (el) {
       if (el.closest(".compound, .tracker, .clipjar, .formula.fill, figure.chart, .ch-head .ch-en, .loop, .laws, .flips, .qc-btn")) return false;
@@ -826,7 +827,12 @@
     if (bar) { bar.classList.remove("show"); var old = bar; bar = null; setTimeout(function () { old.remove(); }, 500); }
     document.body.classList.remove("listening");
   }
-  listen.addEventListener("click", function () { if (bar) { playing ? pause() : resume(); } else play(-1); });
+  function onScreen(i) { var r = blocks[i] && blocks[i].getBoundingClientRect(); return !!r && r.bottom > 60 && r.top < innerHeight - 60; }
+  // 暂停后如果已经滑到别处,就从眼前这段开始读;还在原处就接着刚才的词读
+  function toggleListen() { if (!bar) return play(-1); if (playing) return pause(); onScreen(idx) ? resume() : play(-1); }
+  listen.addEventListener("click", toggleListen);
+  // 顶栏的耳机按钮:滑到哪里都能点,从屏幕上第一段开始读
+  if (barListen) barListen.addEventListener("click", toggleListen);
   // 朗读中轻点任意段落,从那一段开始读
   prose.addEventListener("click", function (e) {
     if (!bar || e.target.closest("a, button, input, textarea, select, label, summary, figure, .drill, .formula, .tracker")) return;

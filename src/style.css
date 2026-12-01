@@ -670,6 +670,11 @@ html:active-view-transition-type(back)::view-transition-new(root) { animation: 0
 .read, .clip-btn, .flip, .tr-day, .toc-fab, .press, .cta, .bar-side, .toc-close, .tr-reset { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 
 /* ========== 阅读设置 ========== */
+.bar-right { justify-self: end; display: flex; align-items: center; gap: 16px; }
+.bar-listen { display: grid; place-items: center; width: 34px; height: 34px; margin: -4px -4px -4px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.3s, background-color 0.3s; }
+.bar-listen svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.bar-listen svg rect { fill: currentColor; stroke: none; }
+body.listening .bar-listen { color: var(--paper); background: var(--accent); }
 .set-btn { justify-self: end; background: none; border: 0; padding: 6px 2px; cursor: pointer; font: italic 400 19px/1 var(--display) !important; letter-spacing: 0 !important; color: var(--ink) !important; }
 .set-backdrop { position: fixed; inset: 0; z-index: 44; background: rgba(0,0,0,.22); opacity: 0; pointer-events: none; transition: opacity 0.45s var(--ease); }
 .settings {
