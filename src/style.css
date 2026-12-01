@@ -220,6 +220,8 @@ section.more { margin: 0; padding-top: 52px; border-top: 1px solid var(--line); 
 .keypoints { padding: 36px 0 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 
 .prose { font-size: 18px; line-height: 2.05; color: var(--ink); zoom: var(--fs, 1); }
+/* 手机:正文一行 19 个字(按屏幕宽度算字号,两侧各留 24px;字号设置在此基础上放大缩小) */
+@media (max-width: 640px) { .prose { font-size: calc((100vw - 48px) / 19.5); } }
 .prose p { margin: 1.15em 0; text-align: left; }
 .post .prose:not(.nodrop) > p:first-child::first-letter,
 .excerpt:not(.nodrop) > p:first-child::first-letter { float: left; font: 400 3.3em/0.95 var(--serif); margin: 0.12em 0.14em 0 0; }
