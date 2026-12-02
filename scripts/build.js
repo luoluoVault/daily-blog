@@ -409,7 +409,7 @@ function mastheadFor(ed) {
     <span>${n ? `今日${n === 1 ? "一" : ` ${n} `}篇 · 约 ${min} 分钟` : ""}</span>
   </div>
   ${n ? `<button type="button" class="listen-edition" data-start="${url(items[0])}" data-intro="${esc(intro)}"><span class="le-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="le-text"><b>${one ? "听今天这一篇" : "听今天这一期"}</b><small>${one ? "" : `${n} 篇连着读 · `}约 ${min} 分钟 · 可以闭上眼睛</small></span></button>
-  <a class="listen-alt" href="${listenUrl(ed)}">想用 Edge 自带的“大声朗读”？打开听书版 ›</a>` : ""}
+  <a class="listen-alt" href="${listenUrl(ed)}">听书版</a>` : ""}
 </header>`;
 }
 

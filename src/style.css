@@ -1236,3 +1236,4 @@ body.listening .le-play svg { fill: var(--paper); }
 .set-voice-note { grid-column: 1 / -1; margin: 0; font: 400 13px/1.6 var(--sans); color: var(--muted); }
 /* 阅读设置面板:内容多时可以在面板里上下滑 */
 .settings { max-height: 86vh; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; }
+.listen-alt { padding: 10px 0 12px; font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
