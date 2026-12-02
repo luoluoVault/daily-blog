@@ -1166,3 +1166,6 @@ section.more { margin-top: 104px; padding-top: 0; border-top: 0; }
 .foot-plate { letter-spacing: 0; padding-left: 0; }
 .foot-plate span { font: 400 13px/1 var(--serif); letter-spacing: 0.42em; padding-left: 0.42em; color: var(--muted); }
 
+/* 刊名用 Playfair 斜体(方案 D) */
+.wordmark { font-style: italic; letter-spacing: -0.01em; }
+.nameplate.wordmark, .bar-title.wordmark { letter-spacing: -0.01em; }
