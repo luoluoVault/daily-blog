@@ -1171,3 +1171,15 @@ section.more { margin-top: 104px; padding-top: 0; border-top: 0; }
 /* 文章页导语:和首页一句话一样用无衬线,轻一点 */
 .byline p { font: 400 17.5px/1.8 var(--sans); letter-spacing: 0.01em; font-feature-settings: "halt"; }
 .card-dek { letter-spacing: 0.01em; }
+
+/* =========================================================
+   刊名:英文小写字标 daily notes(学 psyche),中文刊名做副题
+   ========================================================= */
+.wordmark { font-family: "Playfair Display", serif; font-weight: 400; font-style: normal; letter-spacing: -0.025em; color: var(--accent); }
+.nameplate.wordmark { font-size: clamp(54px, 15.5vw, 76px); line-height: 1; letter-spacing: -0.025em; padding-left: 0; }
+.plate { padding: 52px 0 28px; }
+.plate-cn { margin-top: 12px; font: 400 15px/1 var(--serif); letter-spacing: 0.42em; padding-left: 0.42em; color: var(--accent); }
+.bar-title.wordmark { font-size: 23px; line-height: 1; letter-spacing: -0.02em; padding-left: 0; }
+.foot-plate .wordmark { display: block; font-size: 30px; line-height: 1; padding-left: 0; }
+.foot-plate { letter-spacing: 0; padding-left: 0; }
+.foot-plate span { font: 400 13px/1 var(--serif); letter-spacing: 0.42em; padding-left: 0.42em; color: var(--muted); }
