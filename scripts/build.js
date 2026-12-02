@@ -436,7 +436,9 @@ function frontPage(ed) {
   const rest = books.length ? stories : stories.filter((s) => s !== lead);
   const leadHtml = tops.map((p, i) => card(p, { cls: "card-lead", tag: "h2", eager: i === 0 })).join("\n");
   const grid = rest.length ? `<section class="cards">\n${rest.map((s) => card(s)).join("\n")}\n</section>` : "";
-  return `${leadHtml}
+  return `<div class="leads">
+${leadHtml}
+</div>
 ${books.length && rest.length ? `<section class="more"><div class="band-head reveal"><h2>短文</h2></div><div class="rows">\n${rest.map(rowCard).join("\n")}\n</div></section>` : grid}`;
 }
 
