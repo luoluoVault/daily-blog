@@ -739,7 +739,7 @@
   // 开头先读栏目、标题和副标题
   function intro(doc, prefix) {
     var h = doc.querySelector(".post-head h1"), sub = doc.querySelector(".post-head .subtitle"), tag = doc.querySelector(".post-head .tag");
-    var sec = tag ? (tag.querySelector("a") || tag.firstChild || {}).textContent || "" : "";
+    var sec = tag ? [].map.call(tag.childNodes, function (n) { return n.classList && n.classList.contains("num") ? "" : n.textContent; }).join("") : "";
     var t = (prefix || "") + (sec ? sec.trim() + "。" : "") + (h ? h.textContent.trim() + "。" : "") + (sub ? sub.textContent.trim() + "。" : "");
     return mk(t);
   }
