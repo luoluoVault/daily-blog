@@ -604,13 +604,15 @@
 
   // ---------- 轻提示 ----------
   var toastEl = null, toastT = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+    toastT = setTimeout(function () { toastEl.classList.remove("show"); }, ms || 1800);
   }
+  // 从“听”按钮跳到听书版时,提示用 Edge 自己的“大声朗读”
+  if (/[?&]tip=1/.test(location.search)) setTimeout(function () { toast("在 Edge 菜单里点“大声朗读”，就会从头读到尾。", 7000); }, 600);
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
     var t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
@@ -883,10 +885,18 @@
   }
   function onScreen(i) { var r = blocks[i] && blocks[i].getBoundingClientRect(); return !!r && r.bottom > 60 && r.top < innerHeight - 60; }
   // 暂停后如果已经滑到别处,就从眼前这段开始读;还在原处就接着刚才的词读
-  function toggleListen() { if (!bar) return play(-1); if (playing) return pause(); if (external) return resume(); onScreen(idx) ? resume() : play(-1); }
+  // 浏览器没有把中文语音提供给网页时(比如安卓上的 Edge),网页只能用系统自带的声音,很难听:
+  // 第一次点先提示改用浏览器自己的“大声朗读”,再点一次才用系统声音读
+  function noVoice() { return !synth.getVoices().some(function (v) { return /^zh/i.test(v.lang); }); }
+  var warned = false;
+  function toggleListen() {
+    if (!bar && !warned && noVoice()) { warned = true; toast("这个浏览器没有给网页提供好听的声音。点浏览器菜单里的“大声朗读”，用它自己的声音读这一页；想用系统声音，就再点一次。", 7000); return; }
+    if (!bar) return play(-1); if (playing) return pause(); if (external) return resume(); onScreen(idx) ? resume() : play(-1); }
   if (listen) listen.addEventListener("click", toggleListen);
   // 首页“听今天这一期”:先读一句开场(iOS 要求第一句必须在点按时发出),同时去取头条,接着整期连读
   if (edBtn) edBtn.addEventListener("click", function () {
+    var alt = document.querySelector(".listen-alt");
+    if (!bar && alt && noVoice()) { location.href = alt.href + "?tip=1"; return; }
     if (bar && playing) { pause(); return; }
     if (bar && external) { resume(); return; }
     external = true; queued = new URL(edBtn.getAttribute("data-start"), location.href).href;
