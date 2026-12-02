@@ -371,10 +371,12 @@ const rail = (title, href, list, cls = "") => `<section class="rail${cls ? ` ${c
   <a class="rail-all" href="${href}">全部 ${list.length} 篇</a>
 </section>`;
 // Psyche 式卡片:大图 → 栏目标签 → 标题 → 一句话 → 时长
+// 标题按逗号分成几段,每段尽量不在中间断行,避免“学会/了”“说服/人”这样的断法
+const clauses = (t) => esc(t).split(/(?<=[，；？])/).map((c) => `<span class="clause">${c}</span>`).join("");
 const card = (p, { cls = "", tag = "h3", eager = false } = {}) => `<article class="card${cls ? ` ${cls}` : ""} reveal"><a class="press" href="${url(p)}">
     ${pic(p, "pic", !eager)}
     ${catLabel(p)}
-    <${tag} class="card-title">${esc(p.title)}</${tag}>
+    <${tag} class="card-title">${clauses(p.title)}</${tag}>
     ${p.subtitle ? `<p class="card-dek">${esc(p.subtitle)}</p>` : `<p class="card-dek">${esc(p.summary)}</p>`}
     <div class="card-meta">${p.type === "book" ? `${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)}` : ""} · ` : ""}约 ${p.minutes} 分钟<span class="read-progress" data-progress="${url(p)}"></span></div>
   </a></article>`;

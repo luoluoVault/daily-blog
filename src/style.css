@@ -1440,3 +1440,4 @@ section.more .band-head { margin-bottom: 16px; }
 .card-lead .card-dek { margin-top: 8px; font-size: 16px; line-height: 1.65; color: var(--muted); }
 .card-lead .card-meta { margin-top: 10px; font-size: 13.5px; font-weight: 400; color: var(--ink-2); letter-spacing: 0.02em; }
 .is-home .card-lead + .card-lead { padding-top: 64px; }
+.card-title .clause { display: inline-block; }
