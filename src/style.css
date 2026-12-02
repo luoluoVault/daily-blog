@@ -1148,11 +1148,11 @@ section.more { margin-top: 104px; padding-top: 0; border-top: 0; }
 }
 /* 标题和副题里的全角标点挤成半宽,不留大空洞;短句平衡断行,最后一行不剩孤字 */
 .card-title, .card-dek, .band-head h2, .post-head h1, .post-head .subtitle {
-  font-feature-settings: "halt"; text-spacing-trim: trim-both; text-wrap: pretty;
+  text-spacing-trim: space-first; text-wrap: pretty;
 }
 .band-head h2 { text-wrap: balance; }
 /* 文章页导语:和首页一句话一样用无衬线,轻一点 */
-.byline p { font: 400 17.5px/1.8 var(--sans); letter-spacing: 0.01em; font-feature-settings: "halt"; }
+.byline p { font: 400 17.5px/1.8 var(--sans); letter-spacing: 0.01em; }
 .card-dek { letter-spacing: 0.01em; }
 
 /* =========================================================
