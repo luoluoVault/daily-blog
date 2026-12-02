@@ -206,7 +206,7 @@ try {
 <body class="${page}">
 <div class="progress" aria-hidden="true"></div>
 <header class="bar">
-  <div class="bar-left"><button type="button" class="menu-btn" aria-label="栏目菜单" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button>${page.includes("is-inner") ? `<a class="bar-side back" href="${base}/">‹ 返回</a>` : ""}</div>
+  <div class="bar-left"><button type="button" class="menu-btn" aria-label="栏目菜单" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button></div>
   <a class="bar-title wordmark" href="${base}/" lang="en" aria-label="${esc(config.title)}">Daily Notes</a>
   <div class="bar-right">${page.includes("is-post") ? `<button type="button" class="bar-listen" aria-label="听书：从当前位置开始朗读"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg></button>` : ""}<button type="button" class="bar-side right set-btn" aria-label="阅读设置" aria-expanded="false">Aa</button></div>
 </header>
