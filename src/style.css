@@ -1333,3 +1333,15 @@ body.has-lp .player { display: none !important; }
 .is-home .plate-cn { margin-top: 9px; }
 /* 副标题和导语:像英文排版一样写满一行再换行,不做平均断行 */
 .card-dek, .post-head .subtitle, .card-title { text-wrap: wrap; }
+
+/* 菜单:整块从顶上滑下来,背后页面变暗;关闭时整块收回 */
+.menu { opacity: 1; transform: translateY(-100%); transition: transform 0.5s var(--ease), visibility 0s linear 0.5s; box-shadow: 0 10px 40px rgba(0,0,0,0); }
+body.menu-open .menu { transform: none; transition: transform 0.5s var(--ease), visibility 0s; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
+.menu li, .menu .menu-label, body.menu-open .menu li, body.menu-open .menu .menu-label { opacity: 1; transform: none; transition: none; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 59; background: rgba(0,0,0,.28); opacity: 0; pointer-events: none; transition: opacity 0.5s var(--ease); }
+body.menu-open::after { opacity: 1; }
+.menu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px; }
+.menu-cols .menu-label { margin: 0 0 10px; }
+.menu-cols a { display: block; padding: 6px 0; font: 400 20px/1.5 var(--sans); color: var(--ink); }
+.menu-cols a.on { color: var(--accent); }
+.menu-tag { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); font: 400 18px/1.7 var(--display-serif, var(--serif)); color: var(--ink-2); }

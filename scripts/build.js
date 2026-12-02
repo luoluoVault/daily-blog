@@ -159,13 +159,16 @@ ${secs.map(([slug, name], i) => `      <li style="--i:${i}"><a class="c${i % 4}$
     </ul>
     <div class="menu-label" style="--i:${secs.length}">探索 <em>Explore</em></div>
     <ul class="menu-more">
-      <li style="--i:${secs.length + 1}"><a href="${base}/"${active === "home" ? ' class="on"' : ""}>今日</a></li>
-      <li style="--i:${secs.length + 2}"><a href="${catUrl("books")}"${active === "books" ? ' class="on"' : ""}>读书</a></li>
-      <li style="--i:${secs.length + 3}"><a href="${base}/listen.html">收听</a></li>
-      <li style="--i:${secs.length + 3}"><a href="${base}/tags.html"${active === "tags" ? ' class="on"' : ""}>标签</a></li>
-      <li style="--i:${secs.length + 4}"><a href="${base}/archive.html"${active === "archive" ? ' class="on"' : ""}>往期</a></li>
-      <li style="--i:${secs.length + 5}"><a href="${base}/about.html">关于本刊</a></li>
+      <li><a href="${base}/"${active === "home" ? ' class="on"' : ""}>今日</a></li>
+      <li><a href="${catUrl("books")}"${active === "books" ? ' class="on"' : ""}>读书</a></li>
+      <li><a href="${base}/listen.html">收听</a></li>
+      <li><a href="${base}/tags.html"${active === "tags" ? ' class="on"' : ""}>标签</a></li>
     </ul>
+    <div class="menu-cols">
+      <div><div class="menu-label">关于</div><a href="${base}/about.html">关于本刊</a></div>
+      <div><div class="menu-label">回看</div><a href="${base}/archive.html"${active === "archive" ? ' class="on"' : ""}>往期</a><a href="${base}/feed.xml">RSS 订阅</a></div>
+    </div>
+    <p class="menu-tag">一份写给大学生的日刊。每天一篇，闭上眼睛也能听。</p>
   </nav>
 </div>`;
   return `<!doctype html>
