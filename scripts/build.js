@@ -397,7 +397,8 @@ function mastheadFor(ed) {
     <span class="greet" data-count="${ed ? ed.stories.length : 0}"></span>
     <span>${ed ? `今日 ${ed.stories.length} 篇 · 约 ${storyMin} 分钟` : ""}</span>
   </div>
-  ${ed && ed.lead ? `<button type="button" class="listen-edition" data-start="${url(ed.lead)}" data-intro="${esc(`${config.title}，${cnDate(ed.date)}。今天这一期一共 ${ed.stories.length} 篇，大约 ${storyMin} 分钟。`)}"><span class="le-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="le-text"><b>听今天这一期</b><small>${ed.stories.length} 篇连着读 · 约 ${storyMin} 分钟 · 可以闭上眼睛</small></span></button>` : ""}
+  ${ed && ed.lead ? `<button type="button" class="listen-edition" data-start="${url(ed.lead)}" data-intro="${esc(`${config.title}，${cnDate(ed.date)}。今天这一期一共 ${ed.stories.length} 篇，大约 ${storyMin} 分钟。`)}"><span class="le-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="le-text"><b>听今天这一期</b><small>${ed.stories.length} 篇连着读 · 约 ${storyMin} 分钟 · 可以闭上眼睛</small></span></button>
+  <a class="listen-alt" href="${base}/editions/${ed.date}-listen.html">想用 Edge 自带的“大声朗读”？打开听书版 ›</a>` : ""}
 </header>`;
 }
 
@@ -467,6 +468,35 @@ for (const ed of editions) {
     path.join(outDir, "editions", `${ed.date}.html`),
     layout({ title: `${no(ed.no)} · ${cnDate(ed.date, false)} · ${config.title}`, content: mastheadFor(ed) + "<!--SECTIONS-->" + frontPage(ed), page: "is-home is-edition", path: `/editions/${ed.date}.html` })
   );
+}
+
+// ---------- 听书版:整期技能课排在一页里,给 Edge 等浏览器自带的“大声朗读”从头读到尾 ----------
+// 去掉只适合看的部分(要点框、图示、翻卡、提示、旧格式的框),去掉括号里的英文
+const listenUrl = (ed) => `${base}/editions/${ed.date}-listen.html`;
+function forEar(html) {
+  return html
+    .replace(/<div class="keys">[\s\S]*?<\/ul>\s*<\/div>/g, "")
+    .replace(/<div class="(?:brief|howto)">[\s\S]*?<\/[ou]l>\s*<\/div>/g, "")
+    .replace(/<figure[\s\S]*?<\/figure>/g, "")
+    .replace(/<div class="flips">[\s\S]*?<\/div>/g, "")
+    .replace(/<p class="(?:hint|takeaway)">[\s\S]*?<\/p>/g, "")
+    .replace(/<(div|section)[^>]*class="[^"]*(?:compound|tracker|clipjar|rule72|loop|drill|ba)\b[^"]*"[\s\S]*?<\/\1>/g, "")
+    .replace(/\s*（[\x00-\x7F·‘’“”—–…]*[A-Za-z][\x00-\x7F·‘’“”—–…]*）/g, "")
+    .replace(/<button[\s\S]*?<\/button>/g, "");
+}
+for (const ed of editions) {
+  if (!ed.stories.length) continue;
+  const min = ed.stories.reduce((a, s) => a + s.minutes, 0);
+  const body = ed.stories.map((s, i) => `<article class="post listen-piece">
+  <header class="post-head"><p class="lp-no">第${"一二三四五六七八九十"[i] || i + 1}篇 · ${esc(s.section || "新知")}</p><h1>${esc(s.title)}</h1>${s.subtitle ? `<p class="subtitle">${esc(s.subtitle)}。</p>` : ""}</header>
+  <div class="prose nodrop">${forEar(s.html)}</div>
+</article>`).join("\n");
+  const content = `<div class="post-layout listen-book">
+<header class="lp-head"><h1>${esc(config.title)}听书版</h1><p>${esc(cnDate(ed.date))}。今天一共 ${ed.stories.length} 篇，大约 ${min} 分钟。</p></header>
+${body}
+<p class="lp-end">今天的 ${ed.stories.length} 篇听完了。</p>
+</div>`;
+  fs.writeFileSync(path.join(outDir, "editions", `${ed.date}-listen.html`), layout({ title: `听书版 · ${cnDate(ed.date, false)} · ${config.title}`, content, page: "is-inner is-listen", path: `/editions/${ed.date}-listen.html` }));
 }
 
 // ---------- 往期 & 栏目页 ----------
@@ -554,7 +584,7 @@ fs.writeFileSync(
   path.join(outDir, "manifest.webmanifest"),
   JSON.stringify({
     name: config.title, short_name: config.title, description: config.description, lang: config.lang,
-    start_url: `${base}/`, scope: `${base}/`, display: "standalone", background_color: "#f4f1ea", theme_color: "#f4f1ea",
+    start_url: `${base}/`, scope: `${base}/`, display: "browser", background_color: "#f4f1ea", theme_color: "#f4f1ea",
     icons: [192, 512].map((n) => ({ src: `${base}/icons/icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: "any" })),
   }, null, 2)
 );

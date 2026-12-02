@@ -1195,3 +1195,11 @@ body.listening .le-play svg { fill: var(--paper); }
 .le-text small { display: block; margin-top: 4px; font: 400 14px/1.4 var(--sans); color: var(--muted); }
 .masthead { text-align: center; }
 .masthead .listen-edition { text-align: left; }
+/* 听书版 */
+.listen-alt { display: block; padding: 12px 0 14px; border-bottom: 1px solid var(--line); text-align: left; font: 400 14px/1.5 var(--sans); color: var(--ink-2); }
+.lp-head { padding: 36px 0 8px; }
+.lp-head h1 { margin: 0; font: 400 clamp(30px, 8.5vw, 40px)/1.3 var(--display-serif, var(--serif)); }
+.lp-head p { margin: 12px 0 0; font: 400 16px/1.7 var(--sans); color: var(--ink-2); }
+.listen-piece { padding-top: 48px; border-top: 1px solid var(--line); margin-top: 40px; }
+.lp-no { margin: 0 0 6px; font: 500 14px/1.4 var(--sans); letter-spacing: 0.1em; color: var(--accent); }
+.lp-end { margin: 56px 0 24px; text-align: center; font: 400 15px/1.6 var(--sans); color: var(--muted); }
