@@ -390,7 +390,6 @@ ${list
 
 // ---------- 每期报纸 ----------
 const edUrl = (ed) => `${base}/editions/${ed.date}.html`;
-const quizLetters = "ABCDEF";
 
 function mastheadFor(ed) {
   const storyMin = ed ? ed.stories.reduce((a, s) => a + s.minutes, 0) : 0;
@@ -418,14 +417,6 @@ function frontPage(ed) {
   const word = data.word
     ? `<div class="fp-mod fp-word reveal"><div class="label">今日一词 <em>Word of the Day</em></div><b>${esc(data.word.term)}</b>${data.word.en ? `<em class="en">${esc(data.word.en)}</em>` : ""}<p>${esc(data.word.text)}</p></div>`
     : "";
-  const quiz = data.quiz
-    ? `<div class="fp-mod fp-quiz reveal" data-quiz="${esc(ed.date)}" data-answer="${+data.quiz.answer}">
-    <div class="label">今日小测 <em>Quiz</em></div>
-    <p class="q">${esc(data.quiz.q)}</p>
-    <div class="opts">${data.quiz.options.map((o, i) => `<button type="button" class="opt" data-i="${i}"><span class="opt-k">${quizLetters[i]}</span><span class="opt-t">${esc(o)}</span></button>`).join("")}</div>
-    <p class="explain">${esc(data.quiz.explain || "")}</p>
-  </div>`
-    : "";
   const quote = data.quote
     ? `<figure class="fp-mod fp-quote reveal"><div class="label">一句话 <em>Quote</em></div><blockquote>${esc(data.quote.text)}</blockquote><figcaption>${esc(data.quote.by || "")}</figcaption></figure>`
     : "";
@@ -436,7 +427,7 @@ function frontPage(ed) {
   ${card(book, { cls: "card-lead" })}
 </section>`
     : "";
-  const mods = num + word + quiz + quote;
+  const mods = num + word + quote;
   return `${leadHtml}
 ${grid}
 ${mods ? `<section class="band band-mods">

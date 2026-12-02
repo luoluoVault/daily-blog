@@ -392,7 +392,7 @@
   var TYPES = [
     ["hl", ".toc-list a, .row .press, .post-nav a"],
     ["dim", ".menu-btn, .menu-close, .bar-listen, .st-play, .mt-btn.ghost, .rs-btns button[data-act=reset], .qc-btn, .pl-rate, .pl-close, .card-acts > *, .bar-side, .bar-title, .set-head button, .resume-x, .toc-close, .tr-reset, .more-link, .sections a, .foot-nav a, .kicker a, .brief-more"],
-    ["scale", ".drill-btn, .to-opts button, .rs-btns button:not([data-act=reset]), .mt-btn:not(.ghost), .seg-tabs button, .opt, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
+    ["scale", ".drill-btn, .to-opts button, .rs-btns button:not([data-act=reset]), .mt-btn:not(.ghost), .seg-tabs button, .next-card, .fp-item .press, .act, .pl-toggle, .seg button, .set-size button, .resume-go, .read, .clip-btn, .flip, .tr-day, .toc-fab, .story-book, .press, .cta"]
   ];
   var ALL = TYPES.map(function (t) { return t[1]; }).join(", ");
   function typeOf(el) { for (var i = 0; i < TYPES.length; i++) if (el.matches(TYPES[i][1])) return TYPES[i][0]; }
@@ -843,33 +843,6 @@
     }
   });
   window.addEventListener("pagehide", function () { synth.cancel(); });
-})();
-
-// ========== 今日小测 ==========
-(function () {
-  [].forEach.call(document.querySelectorAll(".fp-quiz"), function (box) {
-    var key = "dbs:quiz:" + box.dataset.quiz, ans = +box.dataset.answer;
-    var opts = [].slice.call(box.querySelectorAll(".opt"));
-    function show(pick, animate) {
-      box.classList.add("answered");
-      opts.forEach(function (o, i) {
-        o.disabled = true;
-        if (i === ans) o.classList.add("correct");
-        else if (i === pick) o.classList.add("wrong");
-      });
-      if (animate && navigator.vibrate) try { navigator.vibrate(pick === ans ? 10 : [8, 60, 8]); } catch (e) {}
-    }
-    var saved = null;
-    try { saved = localStorage.getItem(key); } catch (e) {}
-    if (saved !== null) show(+saved, false);
-    opts.forEach(function (o, i) {
-      o.addEventListener("click", function () {
-        if (box.classList.contains("answered")) return;
-        try { localStorage.setItem(key, String(i)); } catch (e) {}
-        show(i, true);
-      });
-    });
-  });
 })();
 
 // ========== 72 法则计算器 ==========
