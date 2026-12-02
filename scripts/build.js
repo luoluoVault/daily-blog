@@ -152,12 +152,12 @@ function layout({ title, content, desc = config.description, page = "", active =
   const sections = ""; // 栏目改到左上角菜单里,不再显示横向栏目条
   const secs = TOPICS;
   const menu = `<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="栏目">
-  <div class="menu-top"><button type="button" class="menu-close" aria-label="关闭菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div class="menu-top"><button type="button" class="menu-close" aria-label="收起菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
   <nav class="menu-in">
     <ul class="menu-secs">
 ${secs.map(([slug, name], i) => `      <li style="--i:${i}"><a class="c${i % 4}${slug === active ? " on" : ""}" href="${catUrl(slug)}"><b>${esc(name)}</b><span>${esc(CAT_DESC[name] || "")}</span></a></li>`).join("\n")}
     </ul>
-    <div class="menu-label" style="--i:${secs.length}">探索 <em>Explore</em></div>
+    <div class="menu-label">探索</div>
     <ul class="menu-more">
       <li><a href="${base}/"${active === "home" ? ' class="on"' : ""}>今日</a></li>
       <li><a href="${catUrl("books")}"${active === "books" ? ' class="on"' : ""}>读书</a></li>

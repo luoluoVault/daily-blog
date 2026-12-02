@@ -1345,3 +1345,13 @@ body.menu-open::after { opacity: 1; }
 .menu-cols a { display: block; padding: 6px 0; font: 400 20px/1.5 var(--sans); color: var(--ink); }
 .menu-cols a.on { color: var(--accent); }
 .menu-tag { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); font: 400 18px/1.7 var(--display-serif, var(--serif)); color: var(--ink-2); }
+/* 菜单:常规字重、紧凑,说明紧贴标题;“探索”只用一个灰色小标签 */
+.menu-top { height: 48px; }
+.menu-in { margin-top: 6px; }
+.menu-secs a { padding: 9px 0; }
+.menu-secs b { font: 400 40px/1.2 var(--display-serif, var(--serif)); letter-spacing: 0; }
+.menu-secs span { margin-top: 4px; font: 400 16px/1.55 var(--sans); color: var(--ink); }
+.menu-label { margin: 40px 0 6px; font: 400 14px/1 var(--sans); letter-spacing: 0.04em; color: var(--muted); }
+.menu-more a { padding: 8px 0; font: 400 40px/1.25 var(--display-serif, var(--serif)); color: var(--ink); }
+.menu-more a.on { color: var(--ink); }
+.menu-cols .menu-label { letter-spacing: 0.04em; }
