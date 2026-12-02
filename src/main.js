@@ -1232,3 +1232,17 @@
   });
 })();
 
+
+// ========== 横向滑动的一排卡片:左右箭头 ==========
+(function () {
+  [].forEach.call(document.querySelectorAll(".rail"), function (r) {
+    var t = r.querySelector(".rail-track"), prev = r.querySelector(".rail-prev"), next = r.querySelector(".rail-next");
+    if (!t) return;
+    function step() { var c = t.querySelector(".card"); return c ? c.getBoundingClientRect().width + 16 : t.clientWidth * 0.8; }
+    function paint() { prev.disabled = t.scrollLeft < 4; next.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 4; }
+    prev.addEventListener("click", function () { t.scrollBy({ left: -step(), behavior: "smooth" }); });
+    next.addEventListener("click", function () { t.scrollBy({ left: step(), behavior: "smooth" }); });
+    t.addEventListener("scroll", paint, { passive: true });
+    paint();
+  });
+})();

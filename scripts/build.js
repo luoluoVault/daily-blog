@@ -219,10 +219,16 @@ try {
 ${menu}
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
-  <div class="foot-plate"><b class="wordmark" lang="en">Daily Notes</b><span>${esc(config.title)}</span></div>
-  <nav class="foot-nav"><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a></nav>
-  <p class="colophon"><em>Est. MMXXVI</em> · ${esc(config.author)}编辑<br>正文排印 思源宋体 &amp; Playfair Display</p>
-  <p>© ${new Date().getFullYear()} ${esc(config.title)}</p>
+  <div class="foot-in">
+    <div class="foot-plate"><b class="wordmark" lang="en">Daily Notes</b><span>${esc(config.title)}</span></div>
+    <p class="foot-tag">每天一篇，讲透一件值得知道的事。闭上眼睛也能听。</p>
+    <div class="foot-cols">
+      <div><h3>主题</h3>${TOPICS.map(([slug, name]) => `<a href="${catUrl(slug)}">${esc(name)}</a>`).join("")}</div>
+      <div><h3>探索</h3><a href="${base}/">今日</a><a href="${catUrl("books")}">读书</a><a href="${base}/listen.html">收听</a><a href="${base}/tags.html">标签</a></div>
+      <div><h3>关于</h3><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a><a href="${base}/feed.xml">RSS 订阅</a></div>
+    </div>
+    <p class="colophon">© ${new Date().getFullYear()} ${esc(config.title)} · 配图来自大都会艺术博物馆公有领域馆藏</p>
+  </div>
 </footer>
 <div class="set-backdrop" data-set-close></div>
 <div class="settings" role="dialog" aria-label="阅读设置">
@@ -344,6 +350,17 @@ const catLabel = (p) => {
   const en = (CATS.find((c) => c[1] === name) || ["notes"])[0].toUpperCase();
   return `<div class="cat-label c${i}">${esc(name)}${p.type === "book" && p.topic ? ` · ${esc(p.topic)}` : ""}</div>`;
 };
+// 紧凑条目:左边小图,右边栏目、标题、时长
+const rowCard = (p) => `<a class="row-card reveal" href="${url(p)}">
+    ${p.image ? `<div class="rc-pic"><img src="${p.image.src}" alt="" loading="lazy" decoding="async"></div>` : `<div class="rc-pic"></div>`}
+    <div class="rc-text">${catLabel(p)}<h3>${esc(p.title)}</h3><p class="rc-meta">约 ${p.minutes} 分钟</p></div>
+  </a>`;
+// 横向滑动的一排卡片:标题 + 左右箭头 + 全部
+const rail = (title, href, list, cls = "") => `<section class="rail${cls ? ` ${cls}` : ""} reveal">
+  <div class="rail-head"><h2><a href="${href}">${esc(title)}</a></h2><div class="rail-nav"><button type="button" class="rail-prev" aria-label="向左">←</button><button type="button" class="rail-next" aria-label="向右">→</button></div></div>
+  <div class="rail-track">${list.map((p) => card(p, { cls: "rail-card" })).join("")}</div>
+  <a class="rail-all" href="${href}">全部 ${list.length} 篇</a>
+</section>`;
 // Psyche 式卡片:大图 → 栏目标签 → 标题 → 一句话 → 时长
 const card = (p, { cls = "", tag = "h3", eager = false } = {}) => `<article class="card${cls ? ` ${cls}` : ""} reveal"><a class="press" href="${url(p)}">
     ${pic(p, "pic", !eager)}
@@ -454,18 +471,16 @@ ${list
 // 首页 = 最新一期
 const latestEd = editions[0];
 const recent = editions.slice(1).flatMap((ed) => ed.order).slice(0, 6);
-const topicsBand = `<section class="band band-topics">
-  <div class="band-head reveal"><h2>四个主题</h2><a href="${base}/archive.html">全部往期</a></div>
-  <ul class="topics">
-${TOPICS.map(([slug, name], i) => `    <li class="reveal"><a class="c${i}" href="${catUrl(slug)}"><b>${esc(name)}</b><span>${esc(CAT_DESC[name])}</span><small>${posts.filter((p) => p.topic === name).length} 篇</small></a></li>`).join("\n")}
-  </ul>
-</section>`;
+const topicRails = TOPICS.map(([slug, name], i) => {
+  const list = posts.filter((p) => p.topic === name);
+  return list.length ? rail(name, catUrl(slug), list, `c${i}`) : "";
+}).join("\n");
 fs.writeFileSync(
   path.join(outDir, "index.html"),
   layout({
     title: `${config.title} · ${config.description}`,
     content: mastheadFor(latestEd) + "<!--SECTIONS-->" + (latestEd ? frontPage(latestEd) : `<p class="empty">第一期即将出版。</p>`) +
-      (recent.length ? `<section class="more"><div class="band-head reveal"><h2>最近</h2><a href="${base}/archive.html">全部往期</a></div><section class="cards">\n${recent.map((p) => card(p)).join("\n")}\n</section></section>` : "") + topicsBand,
+      (recent.length ? `<section class="more"><div class="band-head reveal"><h2>最近</h2><a href="${base}/archive.html">全部往期</a></div><div class="rows">\n${recent.map(rowCard).join("\n")}\n</div></section>` : "") + `<div class="rails">${topicRails}</div>`,
     page: "is-home",
     active: "home",
   })
