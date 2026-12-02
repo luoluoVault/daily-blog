@@ -11,28 +11,24 @@ const outDir = path.join(root, "dist");
 // BASE_URL 用于部署到子路径(如 /daily-blog),不带结尾斜杠
 const base = (process.env.BASE_URL ?? config.baseUrl ?? "").replace(/\/$/, "");
 
-// 栏目:front matter 里的 category 填中文名
-// 报纸版面:短文的 section 填其中之一;深度阅读(book)固定属于“读书”
-const CATS = [
-  ["learning", "学习"], ["expression", "表达"], ["communication", "沟通"], ["ai", "AI"], ["productivity", "效率"], ["habits", "习惯"], ["psychology", "心理"], ["money", "理财"],
-  ["business", "商业"], ["tech", "科技"], ["science", "科学"],
-  ["thinking", "思维"], ["decisions", "决策"], ["work", "职场"], ["health", "健康"], ["books", "读书"],
-];
-// 菜单里每个栏目下面的一句说明
+// 四个主题:文章的 section、书的 category 填其中之一;“读书”是书的形式页
+const TOPICS = [["learning", "学习"], ["expression", "表达"], ["self", "自我管理"], ["thinking", "思维"]];
+const CATS = [...TOPICS, ["books", "读书"]];
+// 菜单里每个主题下面的一句话
 const CAT_DESC = {
-  学习: "记忆、复习、笔记、备考：把学过的东西真正留在脑子里",
-  表达: "写作、汇报、演讲：把想法说清楚、写明白",
-  沟通: "邮件、请求、拒绝、合作：和老师同学打好交道",
-  AI: "让 AI 帮你学，而不是替你做",
-  效率: "时间、计划、专注：把一天过成自己的",
-  习惯: "从小处开始，让好习惯自己转起来",
-  心理: "情绪、压力、拖延：照顾好自己的心",
-  理财: "记账、预算、防骗：花钱的第一课",
-  思维: "换个角度想问题",
-  决策: "在不确定里做更好的选择",
-  职场: "工作里真正管用的方法",
-  健康: "有证据的健康习惯",
-  读书: "每天一本书的全书精华，读完约等于读了八成",
+  学习: "学得更快，记得更牢",
+  表达: "说得清楚，写得明白",
+  自我管理: "管好时间，也照顾好心情",
+  思维: "想得清楚，选得更好",
+  读书: "一本书，讲透它最值得的部分",
+};
+// 主题页开头的导语
+const CAT_INTRO = {
+  学习: "记忆、复习、笔记、阅读和备考。怎样让学过的东西真的留在脑子里，以及怎样让 AI 帮你学，而不是替你做。",
+  表达: "论文和报告、汇报和演讲、邮件和消息，以及怎样和老师、同学、陌生人打交道。把想法说清楚、写明白，是会用一辈子的本事。",
+  自我管理: "专注、计划、习惯、情绪、睡眠，还有生活费。把一天过成自己的，也照顾好自己的心情。",
+  思维: "思维模型、做决定的方法、怎样判断一条信息靠不靠谱。想得更清楚，选得更好。",
+  读书: "一本对成长有用的书，挑它最值得的部分讲透：在说什么，哪里对你有用，哪里要打折扣。",
 };
 const catSlug = (name) => (CATS.find((c) => c[1] === name) || [])[0];
 
@@ -114,6 +110,7 @@ const ver = (f) => crypto.createHash("md5").update(fs.readFileSync(path.join(roo
 const V = { css: ver("style.css"), js: ver("main.js") };
 
 const url = (p) => `${base}/posts/${p.slug}.html`;
+const listenUrl = (ed) => `${base}/editions/${ed.date}-listen.html`;
 const catUrl = (slug) => `${base}/category/${slug}.html`;
 
 // ---------- 中文按词换行 ----------
@@ -150,18 +147,20 @@ function layout({ title, content, desc = config.description, page = "", active =
     .map(([href, name, key]) => `<a href="${href}"${key === active ? ' class="on" aria-current="page"' : ""}>${name}</a>`)
     .join("");
   const sections = ""; // 栏目改到左上角菜单里,不再显示横向栏目条
-  const secs = CATS.filter(([, n]) => posts.some((p) => p.section === n));
+  const secs = TOPICS;
   const menu = `<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="栏目">
   <div class="menu-top"><button type="button" class="menu-close" aria-label="关闭菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <nav class="menu-in">
     <ul class="menu-secs">
 ${secs.map(([slug, name], i) => `      <li style="--i:${i}"><a class="c${i % 4}${slug === active ? " on" : ""}" href="${catUrl(slug)}"><b>${esc(name)}</b><span>${esc(CAT_DESC[name] || "")}</span></a></li>`).join("\n")}
     </ul>
-    <div class="menu-label" style="--i:${secs.length}">浏览 <em>Explore</em></div>
+    <div class="menu-label" style="--i:${secs.length}">探索 <em>Explore</em></div>
     <ul class="menu-more">
-      <li style="--i:${secs.length + 1}"><a href="${base}/"${active === "home" ? ' class="on"' : ""}>今日头版</a></li>
-      <li style="--i:${secs.length + 2}"><a href="${base}/archive.html"${active === "archive" ? ' class="on"' : ""}>往期</a></li>
-      <li style="--i:${secs.length + 3}"><a href="${base}/about.html">关于本刊</a></li>
+      <li style="--i:${secs.length + 1}"><a href="${base}/"${active === "home" ? ' class="on"' : ""}>今日</a></li>
+      <li style="--i:${secs.length + 2}"><a href="${catUrl("books")}"${active === "books" ? ' class="on"' : ""}>读书</a></li>
+      <li style="--i:${secs.length + 3}"><a href="${base}/listen.html">收听</a></li>
+      <li style="--i:${secs.length + 4}"><a href="${base}/archive.html"${active === "archive" ? ' class="on"' : ""}>往期</a></li>
+      <li style="--i:${secs.length + 5}"><a href="${base}/about.html">关于本刊</a></li>
     </ul>
   </nav>
 </div>`;
@@ -276,6 +275,7 @@ const posts = fs
       category: meta.category || "",
       type: meta.type || (meta.book ? "book" : "story"),
       section: (meta.type || (meta.book ? "book" : "story")) === "book" ? "读书" : meta.section || meta.category || "",
+      topic: (meta.type || (meta.book ? "book" : "story")) === "book" ? meta.category || "" : meta.section || meta.category || "",
       lead: /^(true|yes|1)$/i.test(meta.lead || ""),
       order: parseFloat(meta.order) || 50,
       source: meta.source || "",
@@ -333,9 +333,9 @@ const creditLine = (c) => (c ? [c.artist && c.artist !== "Unknown" ? c.artist : 
 // 栏目标签:中文名 + 英文小字,颜色按栏目轮换
 const catLabel = (p) => {
   const name = p.type === "book" ? "读书" : p.section || "新知";
-  const i = Math.max(0, CATS.findIndex((c) => c[1] === name));
-  const en = (CATS[i] && CATS[i][1] === name ? CATS[i][0] : "notes").toUpperCase();
-  return `<div class="cat-label c${i % 4}">${esc(name)}${en !== name.toUpperCase() ? `<i>${en}</i>` : ""}</div>`;
+  const i = Math.max(0, TOPICS.findIndex((c) => c[1] === p.topic));
+  const en = (CATS.find((c) => c[1] === name) || ["notes"])[0].toUpperCase();
+  return `<div class="cat-label c${i}">${esc(name)}${p.type === "book" && p.topic ? ` · ${esc(p.topic)}` : ""}${en !== name.toUpperCase() ? `<i>${en}</i>` : ""}</div>`;
 };
 // Psyche 式卡片:大图 → 栏目标签 → 标题 → 一句话 → 时长
 const card = (p, { cls = "", tag = "h3", eager = false } = {}) => `<article class="card${cls ? ` ${cls}` : ""} reveal"><a class="press" href="${url(p)}">
@@ -385,8 +385,14 @@ ${list
 // ---------- 每期报纸 ----------
 const edUrl = (ed) => `${base}/editions/${ed.date}.html`;
 
+// 当天要连着听的:有文章就听文章(书留给单独点开);只有一本书就听这本书
+const listenItems = (ed) => (ed ? (ed.stories.length ? ed.stories : ed.book ? [ed.book] : []) : []);
 function mastheadFor(ed) {
-  const storyMin = ed ? ed.stories.reduce((a, s) => a + s.minutes, 0) : 0;
+  const items = listenItems(ed), n = items.length, min = items.reduce((a, s) => a + s.minutes, 0);
+  const one = n === 1 ? items[0] : null;
+  const intro = one
+    ? `${config.title}，${cnDate(ed.date)}。今天这一篇${one.type === "book" ? "讲一本书，" : ""}是《${one.title}》，大约 ${min} 分钟。`
+    : `${config.title}，${cnDate(ed.date)}。今天这一期一共 ${n} 篇，大约 ${min} 分钟。`;
   return `<header class="masthead">
   <div class="plate">
     <h1 class="nameplate wordmark" lang="en" aria-label="${esc(config.title)} Daily Notes">Daily Notes</h1>
@@ -394,18 +400,19 @@ function mastheadFor(ed) {
   </div>
   <div class="dateline">
     <span>${esc(cnDate(ed ? ed.date : new Date().toISOString().slice(0, 10)))}</span>
-    <span class="greet" data-count="${ed ? ed.stories.length : 0}"></span>
-    <span>${ed ? `今日 ${ed.stories.length} 篇 · 约 ${storyMin} 分钟` : ""}</span>
+    <span class="greet" data-count="${n}"></span>
+    <span>${n ? `今日${n === 1 ? "一" : ` ${n} `}篇 · 约 ${min} 分钟` : ""}</span>
   </div>
-  ${ed && ed.lead ? `<button type="button" class="listen-edition" data-start="${url(ed.lead)}" data-intro="${esc(`${config.title}，${cnDate(ed.date)}。今天这一期一共 ${ed.stories.length} 篇，大约 ${storyMin} 分钟。`)}"><span class="le-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="le-text"><b>听今天这一期</b><small>${ed.stories.length} 篇连着读 · 约 ${storyMin} 分钟 · 可以闭上眼睛</small></span></button>
-  <a class="listen-alt" href="${base}/editions/${ed.date}-listen.html">想用 Edge 自带的“大声朗读”？打开听书版 ›</a>` : ""}
+  ${n ? `<button type="button" class="listen-edition" data-start="${url(items[0])}" data-intro="${esc(intro)}"><span class="le-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="le-text"><b>${one ? "听今天这一篇" : "听今天这一期"}</b><small>${one ? "" : `${n} 篇连着读 · `}约 ${min} 分钟 · 可以闭上眼睛</small></span></button>
+  <a class="listen-alt" href="${listenUrl(ed)}">想用 Edge 自带的“大声朗读”？打开听书版 ›</a>` : ""}
 </header>`;
 }
 
 function frontPage(ed) {
   const { stories, book, lead, data } = ed;
   const others = stories.filter((s) => s !== lead);
-  const leadHtml = lead ? card(lead, { cls: "card-lead", tag: "h2", eager: true }) : "";
+  const top = lead || book;
+  const leadHtml = top ? card(top, { cls: "card-lead", tag: "h2", eager: true }) : "";
   const num = data.number
     ? `<div class="fp-mod fp-num reveal"><div class="label en-label">By the Numbers</div><b>${esc(data.number.value)}</b><p>${esc(data.number.text)}</p></div>`
     : "";
@@ -416,9 +423,9 @@ function frontPage(ed) {
     ? `<figure class="fp-mod fp-quote reveal"><div class="label en-label">Quote</div><blockquote>${esc(data.quote.text)}</blockquote><figcaption>${esc(data.quote.by || "")}</figcaption></figure>`
     : "";
   const grid = others.length ? `<section class="cards">\n${others.map((s) => card(s)).join("\n")}\n</section>` : "";
-  const bookHtml = book
+  const bookHtml = book && book !== top
     ? `<section class="band band-book">
-  <div class="band-head reveal"><h2>深度阅读</h2><span>每天一本书的全书精华</span></div>
+  <div class="band-head reveal"><h2>读书</h2><span>${esc(CAT_DESC["读书"])}</span></div>
   ${card(book, { cls: "card-lead" })}
 </section>`
     : "";
@@ -437,11 +444,11 @@ function editionRows(list) {
 ${list
   .map(
     (ed) => `  <article class="row reveal"><a class="press" href="${edUrl(ed)}">
-    <div class="row-meta"><span class="num">${no(ed.no)}</span><span>${esc(cnDate(ed.date, false))}</span><span class="cat">${ed.stories.length} 篇新知</span></div>
+    <div class="row-meta"><span class="num">${no(ed.no)}</span><span>${esc(cnDate(ed.date, false))}</span><span class="cat">${ed.order.length} 篇</span></div>
     <div class="row-main">
       <h3>${esc((ed.lead || ed.book).title)}</h3>
       ${ed.stories.length > 1 ? `<ul class="ed-heads">${ed.stories.filter((s) => s !== ed.lead).map((s) => `<li><b>${esc(s.section)}</b>${esc(s.title)}</li>`).join("")}</ul>` : ""}
-      ${ed.book ? `<div class="row-book">深度阅读 ${bookName(ed.book)}${ed.book.bookEn ? ` <em>${esc(ed.book.bookEn)}</em>` : ""}</div>` : ""}
+      ${ed.book ? `<div class="row-book">读书 ${bookName(ed.book)}${ed.book.bookEn ? ` <em>${esc(ed.book.bookEn)}</em>` : ""}</div>` : ""}
     </div>
   </a></article>`
   )
@@ -451,13 +458,19 @@ ${list
 
 // 首页 = 最新一期
 const latestEd = editions[0];
-const moreEds = editions.slice(1, 4);
+const recent = editions.slice(1).flatMap((ed) => ed.order).slice(0, 6);
+const topicsBand = `<section class="band band-topics">
+  <div class="band-head reveal"><h2>四个主题</h2><a href="${base}/archive.html">全部往期</a></div>
+  <ul class="topics">
+${TOPICS.map(([slug, name], i) => `    <li class="reveal"><a class="c${i}" href="${catUrl(slug)}"><b>${esc(name)}</b><span>${esc(CAT_DESC[name])}</span><small>${posts.filter((p) => p.topic === name).length} 篇</small></a></li>`).join("\n")}
+  </ul>
+</section>`;
 fs.writeFileSync(
   path.join(outDir, "index.html"),
   layout({
     title: `${config.title} · ${config.description}`,
     content: mastheadFor(latestEd) + "<!--SECTIONS-->" + (latestEd ? frontPage(latestEd) : `<p class="empty">第一期即将出版。</p>`) +
-      (moreEds.length ? `<section class="more"><div class="band-head reveal"><h2>往期</h2><a href="${base}/archive.html">全部往期</a></div>${editionRows(moreEds)}</section>` : ""),
+      (recent.length ? `<section class="more"><div class="band-head reveal"><h2>最近</h2><a href="${base}/archive.html">全部往期</a></div><section class="cards">\n${recent.map((p) => card(p)).join("\n")}\n</section></section>` : "") + topicsBand,
     page: "is-home",
     active: "home",
   })
@@ -472,7 +485,6 @@ for (const ed of editions) {
 
 // ---------- 听书版:整期技能课排在一页里,给 Edge 等浏览器自带的“大声朗读”从头读到尾 ----------
 // 去掉只适合看的部分(要点框、图示、翻卡、提示、旧格式的框),去掉括号里的英文
-const listenUrl = (ed) => `${base}/editions/${ed.date}-listen.html`;
 function forEar(html) {
   return html
     .replace(/<div class="keys">[\s\S]*?<\/ul>\s*<\/div>/g, "")
@@ -485,29 +497,32 @@ function forEar(html) {
     .replace(/<button[\s\S]*?<\/button>/g, "");
 }
 for (const ed of editions) {
-  if (!ed.stories.length) continue;
-  const min = ed.stories.reduce((a, s) => a + s.minutes, 0);
-  const body = ed.stories.map((s, i) => `<article class="post listen-piece">
-  <header class="post-head"><p class="lp-no">第${"一二三四五六七八九十"[i] || i + 1}篇 · ${esc(s.section || "新知")}</p><h1>${esc(s.title)}</h1>${s.subtitle ? `<p class="subtitle">${esc(s.subtitle)}。</p>` : ""}</header>
+  const items = listenItems(ed);
+  if (!items.length) continue;
+  const min = items.reduce((a, s) => a + s.minutes, 0);
+  const body = items.map((s, i) => `<article class="post listen-piece">
+  <header class="post-head"><p class="lp-no">${items.length > 1 ? `第${"一二三四五六七八九十"[i] || i + 1}篇 · ` : ""}${esc(s.type === "book" ? `读书 · ${s.book ? `《${s.book}》` : ""}` : s.section || "新知")}</p><h1>${esc(s.title)}</h1>${s.subtitle ? `<p class="subtitle">${esc(s.subtitle)}。</p>` : ""}</header>
   <div class="prose nodrop">${forEar(s.html)}</div>
 </article>`).join("\n");
   const content = `<div class="post-layout listen-book">
-<header class="lp-head"><h1>${esc(config.title)}听书版</h1><p>${esc(cnDate(ed.date))}。今天一共 ${ed.stories.length} 篇，大约 ${min} 分钟。</p></header>
+<header class="lp-head"><h1>${esc(config.title)}听书版</h1><p>${esc(cnDate(ed.date))}。${items.length > 1 ? `今天一共 ${items.length} 篇，` : ""}大约 ${min} 分钟。</p></header>
 ${body}
-<p class="lp-end">今天的 ${ed.stories.length} 篇听完了。</p>
+<p class="lp-end">${items.length > 1 ? `今天的 ${items.length} 篇` : "今天这一篇"}听完了。</p>
 </div>`;
-  fs.writeFileSync(path.join(outDir, "editions", `${ed.date}-listen.html`), layout({ title: `听书版 · ${cnDate(ed.date, false)} · ${config.title}`, content, page: "is-inner is-listen", path: `/editions/${ed.date}-listen.html` }));
+  const listenPage = layout({ title: `听书版 · ${cnDate(ed.date, false)} · ${config.title}`, content, page: "is-inner is-listen", path: `/editions/${ed.date}-listen.html` });
+  fs.writeFileSync(path.join(outDir, "editions", `${ed.date}-listen.html`), listenPage);
+  if (ed === editions[0]) fs.writeFileSync(path.join(outDir, "listen.html"), listenPage); // 菜单里的“收听”:永远是最新一天
 }
 
 // ---------- 往期 & 栏目页 ----------
-function indexPage(file, heading, sub, inner, active) {
-  const content = `<header class="page-head reveal"><div class="kicker">${esc(sub)}</div><h1>${esc(heading)}</h1></header>\n${inner}`;
+function indexPage(file, heading, sub, inner, active, intro = "") {
+  const content = `<header class="page-head reveal"><div class="kicker">${esc(sub)}</div><h1>${esc(heading)}</h1>${intro ? `<p class="page-intro">${esc(intro)}</p>` : ""}</header>\n${inner}`;
   fs.writeFileSync(path.join(outDir, file), layout({ title: `${heading} · ${config.title}`, content, page: "is-inner", active }));
 }
 indexPage("archive.html", "往期", `共 ${editions.length} 期`, editionRows(editions), "archive");
 for (const [slug, name] of CATS) {
-  const list = posts.filter((p) => p.section === name);
-  indexPage(`category/${slug}.html`, name, `栏目 · ${list.length} 篇`, list.length ? `<section class="cards cards-list">${list.map((p) => card(p)).join("\n")}</section>` : `<p class="empty">本栏目即将上线，敬请期待。</p>`, slug);
+  const list = slug === "books" ? posts.filter((p) => p.type === "book") : posts.filter((p) => p.topic === name);
+  indexPage(`category/${slug}.html`, name, `${CAT_DESC[name]} · ${list.length} 篇`, list.length ? `<section class="cards cards-list">${list.map((p) => card(p)).join("\n")}</section>` : `<p class="empty">这个主题还没有文章，敬请期待。</p>`, slug, CAT_INTRO[name]);
 }
 
 // ---------- 文章页 ----------
@@ -519,7 +534,7 @@ const actionsHtml = (p) => `<div class="post-actions">
 posts.forEach((p) => {
   const ed = p.edition, seq = ed.order, k = seq.indexOf(p), next = seq[k + 1];
   const nav = `<nav class="next-read">
-  ${next ? `<a class="press next-card" href="${url(next)}"><small>本期下一篇 · ${esc(next.type === "book" ? "深度阅读" : next.section)}</small><span>${esc(next.title)}</span></a>` : `<p class="next-end">本期读完了。明天清晨见。</p>`}
+  ${next ? `<a class="press next-card" href="${url(next)}"><small>本期下一篇 · ${esc(next.type === "book" ? "读书" : next.section)}</small><span>${esc(next.title)}</span></a>` : `<p class="next-end">本期读完了。明天清晨见。</p>`}
   <a class="back-front" href="${ed === editions[0] ? `${base}/` : edUrl(ed)}">回到 ${no(ed.no)} 头版</a>
 </nav>`;
   const hasToc = p.toc.length >= 3;
@@ -543,7 +558,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
 <article class="post${isBook ? " is-book" : " is-story"}">
   <header class="post-head">
     ${p.image ? `<figure class="hero">${pic(p, "pic", false)}${p.image.credit ? `<figcaption>${creditLine(p.image.credit)}<span>图片：<a href="${esc(p.image.credit.url)}" target="_blank" rel="noopener">大都会艺术博物馆</a> · 公有领域</span></figcaption>` : ""}</figure>` : ""}
-    <div class="tag">${isBook ? "深度阅读" : catLink(p) || "新知"}<span class="num">${no(p.issue)}</span></div>
+    <div class="tag">${isBook ? `<a href="${catUrl("books")}">读书</a>` : catLink(p) || "新知"}<span class="num">${no(p.issue)}</span></div>
     <h1>${esc(p.title)}</h1>
     ${sub(p)}
     <div class="byline"><p>${esc(p.summary)}</p></div>
@@ -561,7 +576,7 @@ ${tocHtml}
 ${nav}`;
   fs.writeFileSync(
     path.join(outDir, "posts", `${p.slug}.html`),
-    layout({ title: `${fullTitle(p)} · ${config.title}`, content, desc: p.summary, path: `/posts/${p.slug}.html`, page: "is-inner is-post", active: catSlug(p.section) || "" })
+    layout({ title: `${fullTitle(p)} · ${config.title}`, content, desc: p.summary, path: `/posts/${p.slug}.html`, page: "is-inner is-post", active: p.type === "book" ? "books" : catSlug(p.topic) || "" })
   );
 });
 
