@@ -1259,3 +1259,41 @@ body.listening .le-play svg { fill: var(--paper); }
 .prose blockquote { border: 0; padding: 0 0 0 1em; text-align: left; font: 400 1.08em/1.8 var(--display-serif, var(--serif)); border-left: 2px solid var(--line); }
 .prose blockquote p { text-align: left; }
 .prose .note { margin-top: 2.4em; font-size: 0.82em; color: var(--muted); }
+
+/* =========================================================
+   文章里的播放器(学 Psyche):点开后原地展开,滚动时停在顶栏下面
+   ========================================================= */
+.lp { margin: 40px 0 8px; }
+.lp .listen-row { margin: 0; }
+.lp-ctl { display: none; }
+.lp.on .listen-row { display: none; }
+.lp.on .lp-ctl { display: block; }
+.lp.on {
+  position: sticky; top: calc(env(safe-area-inset-top) + var(--bar-h)); z-index: 12;
+  margin-left: -24px; margin-right: -24px; padding: 14px 24px 10px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.lp-row { display: flex; align-items: center; gap: 18px; }
+.lp-row button { flex: none; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lp-back, .lp-fwd { width: 42px; height: 42px; }
+.lp-back svg, .lp-fwd svg { width: 34px; height: 34px; }
+.lp-back text, .lp-fwd text { font: 500 9.5px/1 var(--sans); fill: currentColor; }
+.lp-toggle { width: 60px; height: 60px; border-radius: 50%; background: var(--accent) !important; color: var(--paper) !important; }
+.lp-toggle svg { width: 26px; height: 26px; }
+.lp-toggle .i-pause { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.lp-toggle .i-play { display: none; fill: currentColor; margin-left: 3px; }
+.lp.paused .lp-toggle .i-pause { display: none; }
+.lp.paused .lp-toggle .i-play { display: block; }
+.lp-sp { flex: 1; }
+.lp-rate { min-width: 3.2em; height: 40px; font: 400 17px/1 var(--sans) !important; font-variant-numeric: tabular-nums; }
+.lp-seek { display: block; width: 100%; height: 26px; margin: 10px 0 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.lp-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--p, 0%) 100% no-repeat, var(--line); }
+.lp-seek::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
+.lp-seek::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.lp-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--accent); border: 0; }
+.lp-seek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--accent); }
+.lp-time { display: flex; justify-content: space-between; margin-top: 2px; font: 400 12.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* 有文章播放器时,不再显示底部的播放条 */
+body.has-lp .player { display: none !important; }

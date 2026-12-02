@@ -790,8 +790,10 @@
     return RATES.indexOf(1);
   }
   var rate = savedRate();
+  var uT0 = 0, uFrom = 0;
   function setRate(i, persist) {
     rate = i;
+    lpPaint();
     if (persist) { try { localStorage.setItem("dbs:listen-rate", String(RATES[rate])); } catch (e) {} }
     if (bar) bar.querySelector(".pl-rate").textContent = RATES[rate].toFixed(1) + "×";
     if (playing) restartHere(); // 从当前词接着读
@@ -827,6 +829,7 @@
     var h1 = curDoc.querySelector(".post-head h1");
     bar.querySelector(".pl-info small").textContent = external ? "正在朗读 · " + (h1 ? h1.textContent : "今日一期") : "正在朗读 · 轻点段落可跳读";
     bar.style.setProperty("--p", Math.max(0, idx + 1) / blocks.length);
+    lpPaint();
   }
   function mark(i, scroll) {
     blocks.forEach(function (b) { b.classList.remove("reading"); });
@@ -843,7 +846,7 @@
     idx = i; pos = from || 0; mark(i, changed || !from); ui();
     var full = textOf(i), start = pos;
     var u = new SpeechSynthesisUtterance(full.slice(start));
-    cur = u;
+    cur = u; uT0 = performance.now(); uFrom = start;
     u.lang = "zh-CN"; if (voice) u.voice = voice; u.rate = RATES[rate];
     u.onboundary = function (e) { if (cur === u && typeof e.charIndex === "number") pos = start + e.charIndex; };
     u.onend = function () { if (cur !== u) return; fails = 0; if (playing) speak(i + 1, 0); };
@@ -901,6 +904,58 @@
     blocks.forEach(function (b) { b.classList.remove("reading"); });
     if (bar) { bar.classList.remove("show"); var old = bar; bar = null; setTimeout(function () { old.remove(); }, 500); }
     document.body.classList.remove("listening");
+    lpPaint();
+  }
+  // ---------- 文章里的播放器:后退/前进 15 秒、进度条、已听/剩余时间 ----------
+  // 网页朗读没有真实的时间轴,按“每秒约 4.5 个字 × 语速”估算,拖动和快进都换算成字数
+  var lp = document.querySelector(".lp"), CPS = 4.5, offs = [0], offsFor = null, lpTimer = null, seeking = false;
+  if (lp) document.body.classList.add("has-lp");
+  function recalc() {
+    if (offsFor === blocks && offs.length === blocks.length + 1) return;
+    offs = [0]; for (var i = 0; i < blocks.length; i++) offs.push(offs[i] + textOf(i).length);
+    offsFor = blocks;
+  }
+  function charNow() {
+    recalc();
+    if (idx < 0) return 0;
+    var c = pos;
+    if (playing) c = Math.max(pos, uFrom + (performance.now() - uT0) / 1000 * CPS * RATES[rate]);
+    return Math.min(offs[idx] + c, offs[idx + 1] || offs[offs.length - 1]);
+  }
+  function fmt(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); }
+  function lpPaint(previewChar) {
+    if (!lp) return;
+    var on = !!bar;
+    lp.classList.toggle("on", on);
+    lp.classList.toggle("paused", !playing);
+    lp.querySelector(".lp-toggle").setAttribute("aria-label", playing ? "暂停" : "继续");
+    lp.querySelector(".lp-rate").textContent = RATES[rate].toFixed(1) + "×";
+    if (!on) { clearInterval(lpTimer); lpTimer = null; return; }
+    recalc();
+    var total = offs[offs.length - 1] || 1, c = previewChar != null ? previewChar : charNow(), sp = CPS * RATES[rate];
+    if (!seeking) lp.querySelector(".lp-seek").value = Math.round(c / total * 1000);
+    lp.querySelector(".lp-seek").style.setProperty("--p", (c / total * 100) + "%");
+    lp.querySelector(".lp-el").textContent = fmt(c / sp);
+    lp.querySelector(".lp-re").textContent = "-" + fmt((total - c) / sp);
+    if (!lpTimer) lpTimer = setInterval(function () { if (playing) lpPaint(); }, 500);
+  }
+  function seekTo(c) {
+    recalc();
+    var total = offs[offs.length - 1];
+    c = Math.max(0, Math.min(total - 1, Math.round(c)));
+    var i = 0; while (i < blocks.length - 1 && offs[i + 1] <= c) i++;
+    var from = c - offs[i];
+    if (playing) { hush(); speak(i, from); }
+    else { idx = i; pos = from; mark(i, true); ui(); }
+  }
+  if (lp) {
+    lp.querySelector(".lp-toggle").addEventListener("click", function () { playing ? pause() : resume(); });
+    lp.querySelector(".lp-back").addEventListener("click", function () { seekTo(charNow() - 15 * CPS * RATES[rate]); });
+    lp.querySelector(".lp-fwd").addEventListener("click", function () { seekTo(charNow() + 15 * CPS * RATES[rate]); });
+    lp.querySelector(".lp-rate").addEventListener("click", function () { var sb = document.querySelector(".set-btn"); if (sb) sb.click(); });
+    var seek = lp.querySelector(".lp-seek");
+    seek.addEventListener("input", function () { seeking = true; recalc(); lpPaint(seek.value / 1000 * offs[offs.length - 1]); });
+    seek.addEventListener("change", function () { seeking = false; recalc(); seekTo(seek.value / 1000 * offs[offs.length - 1]); });
   }
   function onScreen(i) { var r = blocks[i] && blocks[i].getBoundingClientRect(); return !!r && r.bottom > 60 && r.top < innerHeight - 60; }
   // 暂停后如果已经滑到别处,就从眼前这段开始读;还在原处就接着刚才的词读

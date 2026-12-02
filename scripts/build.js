@@ -543,8 +543,24 @@ for (const [slug, name] of CATS) {
 // 文章开头(参照 Psyche):方框栏目签 → 大标题 → 大副标题 → 细线夹着的导语 → 日期 → 方形按钮 → 圆形播放键
 const actionsHtml = (p) => `<div class="post-actions">
       <button type="button" class="act act-share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6.5 6 10 2.5 13.5 6M5.5 9H4.5v8.5h11V9h-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>分享</button>
+    </div>`;
+// 文章里的播放器(学 Psyche):点“听这篇文章”后原地展开成播放器,滚动时停在顶栏下面
+const ICON_BACK = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 9.5A9.5 9.5 0 1 1 6.5 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9 4.5v5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="20.5" text-anchor="middle">15</text></svg>`;
+const ICON_FWD = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 9.5A9.5 9.5 0 1 0 25.5 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M23 4.5v5h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="20.5" text-anchor="middle">15</text></svg>`;
+const playerHtml = (p) => `<div class="lp">
+  <button type="button" class="listen-row act-listen"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="listen-text"><b>听这篇文章</b><small>约 ${p.minutes} 分钟</small></span></button>
+  <div class="lp-ctl">
+    <div class="lp-row">
+      <button type="button" class="lp-back" aria-label="后退 15 秒">${ICON_BACK}</button>
+      <button type="button" class="lp-toggle" aria-label="暂停"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></button>
+      <button type="button" class="lp-fwd" aria-label="前进 15 秒">${ICON_FWD}</button>
+      <span class="lp-sp"></span>
+      <button type="button" class="lp-rate" aria-label="朗读速度">1.0×</button>
     </div>
-    <button type="button" class="listen-row act-listen"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="listen-text"><b>听这篇文章</b><small>约 ${p.minutes} 分钟</small></span></button>`;
+    <input type="range" class="lp-seek" min="0" max="1000" step="1" value="0" aria-label="朗读进度">
+    <div class="lp-time"><span class="lp-el">0:00</span><span class="lp-re"></span></div>
+  </div>
+</div>`;
 posts.forEach((p) => {
   const ed = p.edition, seq = ed.order, k = seq.indexOf(p), next = seq[k + 1];
   const nav = `<nav class="next-read">
@@ -579,6 +595,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
     <p class="post-meta">${isBook ? `${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""} · ` : ""}${esc(cnDate(p.date, false))} · 日知录编辑部</p>
     ${actionsHtml(p)}
   </header>
+  ${playerHtml(p)}
   <div class="prose">${p.html}</div>
   ${p.source ? `<p class="source"><b>参考</b>${esc(p.source)}${/^https?:\/\//.test(p.link) ? ` <a class="src-link" href="${esc(p.link)}" target="_blank" rel="noopener">原文 ↗</a>` : ""}</p>` : ""}
   ${p.tags.length ? `<p class="post-tags">${p.tags.map((t) => `<a href="${tagUrl(t)}">${esc(t)}</a>`).join("")}</p>` : ""}
