@@ -722,15 +722,29 @@
 
   // ---------- 听书 ----------
   var listen = document.querySelector(".act-listen"), prose = document.querySelector(".post .prose");
+  var edBtn = document.querySelector(".listen-edition");
   var synth = window.speechSynthesis;
   var barListen = document.querySelector(".bar-listen");
-  if (!listen || !prose || !synth || !window.SpeechSynthesisUtterance) { if (listen) listen.remove(); if (barListen) barListen.remove(); return; }
-  var blocks = [].slice.call(prose.querySelectorAll("h2, h3, h4, p, li, dd, .law b"))
-    .filter(function (el) {
-      if (el.closest(".compound, .tracker, .clipjar, .formula.fill, figure.chart, .ch-head .ch-en, .loop, .laws, .flips, .qc-btn")) return false;
-      if (el.matches("li") && el.querySelector("p")) return false;
-      return el.textContent.trim().length > 1;
-    });
+  if ((!(listen && prose) && !edBtn) || !synth || !window.SpeechSynthesisUtterance) { if (listen) listen.remove(); if (barListen) barListen.remove(); if (edBtn) edBtn.remove(); return; }
+  // 闭眼听:跳过只适合看的部分(要点框、步骤演示等图示、翻卡、操作提示)
+  function collect(root) {
+    return [].slice.call(root.querySelectorAll("h2, h3, h4, p, li, dd, .law b"))
+      .filter(function (el) {
+        if (el.closest(".compound, .tracker, .clipjar, .formula.fill, figure, .ch-head .ch-en, .loop, .laws, .flips, .qc-btn, .keys, .hint, .brief")) return false;
+        if (el.matches("li") && el.querySelector("p")) return false;
+        return el.textContent.trim().length > 1;
+      });
+  }
+  function mk(text) { var p = document.createElement("p"); p.textContent = text; return p; }
+  // 开头先读栏目、标题和副标题
+  function intro(doc, prefix) {
+    var h = doc.querySelector(".post-head h1"), sub = doc.querySelector(".post-head .subtitle"), tag = doc.querySelector(".post-head .tag");
+    var sec = tag ? (tag.querySelector("a") || tag.firstChild || {}).textContent || "" : "";
+    var t = (prefix || "") + (sec ? sec.trim() + "。" : "") + (h ? h.textContent.trim() + "。" : "") + (sub ? sub.textContent.trim() + "。" : "");
+    return mk(t);
+  }
+  var blocks = prose ? [intro(document)].concat(collect(prose)) : [];
+  var curDoc = document, curUrl = location.href, external = false, queued = null, ending = false;
   var voice = null;
   function pickVoice() {
     var vs = synth.getVoices().filter(function (v) { return /^zh(-|_)?(CN|Hans)?/i.test(v.lang); });
@@ -758,10 +772,17 @@
     if (playing) restartHere(); // 从当前词接着读
   }
   document.addEventListener("dbs:listen-rate", function () { var r = savedRate(); if (r !== rate) setRate(r, false); });
-  function textOf(i) { return blocks[i].textContent.replace(/\s+/g, " ").trim(); }
+  // 朗读用的文字:去掉括号里的英文原名、期刊名,斜杠读作“或”
+  function textOf(i) {
+    return blocks[i].textContent.replace(/\s+/g, " ")
+      .replace(/\s*（[\x00-\x7F·‘’“”—–…]*[A-Za-z][\x00-\x7F·‘’“”—–…]*）/g, "")
+      .replace(/\s*\([\x00-\x7F]*[A-Za-z][\x00-\x7F]*\)/g, "")
+      .replace(/([\u4e00-\u9fff])\/([\u4e00-\u9fff])/g, "$1或$2")
+      .trim();
+  }
   function label(i) {
     for (var j = i; j >= 0; j--) if (/^H[234]$/.test(blocks[j].tagName)) return blocks[j].getAttribute("data-toc") || blocks[j].textContent;
-    return "导读";
+    return external ? "开场" : "导读";
   }
   function ui() {
     if (!bar) {
@@ -778,19 +799,21 @@
     bar.classList.toggle("paused", !playing);
     bar.querySelector(".pl-toggle").setAttribute("aria-label", playing ? "暂停" : "继续");
     bar.querySelector(".pl-info b").textContent = label(Math.max(idx, 0));
+    var h1 = curDoc.querySelector(".post-head h1");
+    bar.querySelector(".pl-info small").textContent = external ? "正在朗读 · " + (h1 ? h1.textContent : "今日一期") : "正在朗读 · 轻点段落可跳读";
     bar.style.setProperty("--p", Math.max(0, idx + 1) / blocks.length);
   }
   function mark(i, scroll) {
     blocks.forEach(function (b) { b.classList.remove("reading"); });
     if (!blocks[i]) return;
     blocks[i].classList.add("reading");
-    if (!scroll) return;
+    if (!scroll || !blocks[i].isConnected) return;
     var r = blocks[i].getBoundingClientRect();
     if (r.top < 90 || r.bottom > innerHeight - 120) window.scrollTo({ top: r.top + scrollY - innerHeight * 0.3, behavior: reduce ? "auto" : "smooth" });
   }
   // 从第 i 段的第 from 个字开始读
   function speak(i, from) {
-    if (i >= blocks.length) { stop(); toast("全文朗读完毕"); return; }
+    if (i >= blocks.length) { finish(); return; }
     var changed = i !== idx;
     idx = i; pos = from || 0; mark(i, changed || !from); ui();
     var full = textOf(i), start = pos;
@@ -807,29 +830,70 @@
     synth.speak(u);
   }
   function hush() { cur = null; synth.cancel(); }
+  // 一篇读完:接着读本期下一篇(在这一页里取来接着读,不跳页,所以不用睁眼点);到深度阅读前停下
+  function finish() {
+    if (ending) { stop(); return; }
+    if (queued) { var q = queued; queued = null; return continueTo(q, ""); }
+    var a = curDoc.querySelector(".next-read .next-card"), small = a && a.querySelector("small");
+    if (a && !/深度阅读/.test(small ? small.textContent : "")) return continueTo(new URL(a.getAttribute("href"), curUrl).href, "下一篇。");
+    ending = true;
+    var book = a ? a.querySelector("span") : null;
+    blocks.push(mk(book ? "今天的技能课听完了。本期的深度阅读是《" + book.textContent + "》，想听的话，打开它再点朗读。" : "这一期听完了。"));
+    speak(blocks.length - 1, 0);
+  }
+  function continueTo(href, prefix) {
+    ui();
+    fetch(href).then(function (r) { return r.text(); }).then(function (html) {
+      if (!playing) return;
+      var doc = new DOMParser().parseFromString(html, "text/html"), pr = doc.querySelector(".post .prose");
+      if (!pr) { stop(); toast("下一篇加载失败"); return; }
+      curDoc = doc; curUrl = href; external = href.split("#")[0] !== location.href.split("#")[0];
+      blocks = [intro(doc, prefix)].concat(collect(pr));
+      idx = -1; speak(0, 0);
+    }).catch(function () { stop(); toast("下一篇加载失败，请检查网络"); });
+  }
+  // 朗读时保持屏幕常亮:多数手机熄屏后网页朗读会停,闭眼听时屏幕亮着即可
+  var lock = null;
+  function wake(on) {
+    try {
+      if (on && !lock && navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { lock = l; l.addEventListener("release", function () { lock = null; }); }).catch(function () {});
+      if (!on && lock) { lock.release(); lock = null; }
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && playing) wake(true); });
   function restartHere() { hush(); speak(idx, pos); }
   function firstVisible() {
-    for (var i = 0; i < blocks.length; i++) if (blocks[i].getBoundingClientRect().bottom > 100) return i;
+    if (external) return 0;
+    for (var i = 1; i < blocks.length; i++) if (blocks[i].getBoundingClientRect().bottom > 100) return i === 1 ? 0 : i; // 还没读过开头就从标题读起
     return 0;
   }
-  function play(from) { playing = true; hush(); speak(from >= 0 ? from : firstVisible(), 0); }
-  function resume() { playing = true; hush(); speak(Math.max(idx, 0), pos); }
-  function pause() { playing = false; hush(); ui(); }
+  function play(from) { playing = true; ending = false; wake(true); hush(); speak(from >= 0 ? from : firstVisible(), 0); }
+  function resume() { playing = true; wake(true); hush(); speak(Math.max(idx, 0), pos); }
+  function pause() { playing = false; wake(false); hush(); ui(); }
   function stop() {
-    playing = false; hush(); idx = -1; pos = 0;
+    playing = false; wake(false); hush(); idx = -1; pos = 0; ending = false; queued = null;
+    if (external || !prose) { curDoc = document; curUrl = location.href; external = false; blocks = prose ? [intro(document)].concat(collect(prose)) : []; }
     blocks.forEach(function (b) { b.classList.remove("reading"); });
     if (bar) { bar.classList.remove("show"); var old = bar; bar = null; setTimeout(function () { old.remove(); }, 500); }
     document.body.classList.remove("listening");
   }
   function onScreen(i) { var r = blocks[i] && blocks[i].getBoundingClientRect(); return !!r && r.bottom > 60 && r.top < innerHeight - 60; }
   // 暂停后如果已经滑到别处,就从眼前这段开始读;还在原处就接着刚才的词读
-  function toggleListen() { if (!bar) return play(-1); if (playing) return pause(); onScreen(idx) ? resume() : play(-1); }
-  listen.addEventListener("click", toggleListen);
+  function toggleListen() { if (!bar) return play(-1); if (playing) return pause(); if (external) return resume(); onScreen(idx) ? resume() : play(-1); }
+  if (listen) listen.addEventListener("click", toggleListen);
+  // 首页“听今天这一期”:先读一句开场(iOS 要求第一句必须在点按时发出),同时去取头条,接着整期连读
+  if (edBtn) edBtn.addEventListener("click", function () {
+    if (bar && playing) { pause(); return; }
+    if (bar && external) { resume(); return; }
+    external = true; queued = new URL(edBtn.getAttribute("data-start"), location.href).href;
+    blocks = [mk(edBtn.getAttribute("data-intro"))];
+    play(0);
+  });
   // 顶栏的耳机按钮:滑到哪里都能点,从屏幕上第一段开始读
   if (barListen) barListen.addEventListener("click", toggleListen);
   // 朗读中轻点任意段落,从那一段开始读
-  prose.addEventListener("click", function (e) {
-    if (!bar || e.target.closest("a, button, input, textarea, select, label, summary, figure, .drill, .formula, .tracker")) return;
+  if (prose) prose.addEventListener("click", function (e) {
+    if (!bar || external || e.target.closest("a, button, input, textarea, select, label, summary, figure, .drill, .formula, .tracker")) return;
     var sel = window.getSelection && String(window.getSelection());
     if (sel) return;
     for (var i = 0; i < blocks.length; i++) {
