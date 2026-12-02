@@ -339,7 +339,7 @@ const catLabel = (p) => {
   const name = p.type === "book" ? "读书" : p.section || "新知";
   const i = Math.max(0, TOPICS.findIndex((c) => c[1] === p.topic));
   const en = (CATS.find((c) => c[1] === name) || ["notes"])[0].toUpperCase();
-  return `<div class="cat-label c${i}">${esc(name)}${p.type === "book" && p.topic ? ` · ${esc(p.topic)}` : ""}${en !== name.toUpperCase() ? `<i>${en}</i>` : ""}</div>`;
+  return `<div class="cat-label c${i}">${esc(name)}${p.type === "book" && p.topic ? ` · ${esc(p.topic)}` : ""}</div>`;
 };
 // Psyche 式卡片:大图 → 栏目标签 → 标题 → 一句话 → 时长
 const card = (p, { cls = "", tag = "h3", eager = false } = {}) => `<article class="card${cls ? ` ${cls}` : ""} reveal"><a class="press" href="${url(p)}">
@@ -392,23 +392,12 @@ const edUrl = (ed) => `${base}/editions/${ed.date}.html`;
 // 当天要连着听的:有文章就听文章(书留给单独点开);只有一本书就听这本书
 const listenItems = (ed) => (ed ? (ed.stories.length ? ed.stories : ed.book ? [ed.book] : []) : []);
 function mastheadFor(ed) {
-  const items = listenItems(ed), n = items.length, min = items.reduce((a, s) => a + s.minutes, 0);
-  const one = n === 1 ? items[0] : null;
-  const intro = one
-    ? `${config.title}，${cnDate(ed.date)}。今天这一篇${one.type === "book" ? "讲一本书，" : ""}是《${one.title}》，大约 ${min} 分钟。`
-    : `${config.title}，${cnDate(ed.date)}。今天这一期一共 ${n} 篇，大约 ${min} 分钟。`;
   return `<header class="masthead">
   <div class="plate">
     <h1 class="nameplate wordmark" lang="en" aria-label="${esc(config.title)} Daily Notes">Daily Notes</h1>
     <div class="plate-cn">${esc(config.title)}</div>
   </div>
-  <div class="dateline">
-    <span>${esc(cnDate(ed ? ed.date : new Date().toISOString().slice(0, 10)))}</span>
-    <span class="greet" data-count="${n}"></span>
-    <span>${n ? `今日${n === 1 ? "一" : ` ${n} `}篇 · 约 ${min} 分钟` : ""}</span>
-  </div>
-  ${n ? `<button type="button" class="listen-edition" data-start="${url(items[0])}" data-intro="${esc(intro)}"><span class="le-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="le-text"><b>${one ? "听今天这一篇" : "听今天这一期"}</b><small>${one ? "" : `${n} 篇连着读 · `}约 ${min} 分钟 · 可以闭上眼睛</small></span></button>
-  <a class="listen-alt" href="${listenUrl(ed)}">听书版</a>` : ""}
+  <div class="plate-date">${esc(cnDate(ed ? ed.date : new Date().toISOString().slice(0, 10)))}</div>
 </header>`;
 }
 
