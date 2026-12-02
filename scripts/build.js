@@ -617,7 +617,7 @@ ${tocHtml}
 ${nav}`;
   fs.writeFileSync(
     path.join(outDir, "posts", `${p.slug}.html`),
-    layout({ title: `${fullTitle(p)} · ${config.title}`, content, desc: p.summary, path: `/posts/${p.slug}.html`, page: "is-inner is-post", active: p.type === "book" ? "books" : catSlug(p.topic) || "" })
+    layout({ title: `${fullTitle(p)} · ${config.title}`, content, desc: p.summary, path: `/posts/${p.slug}.html`, page: `is-inner is-post topic-c${Math.max(0, TOPICS.findIndex((t) => t[1] === p.topic))}`, active: p.type === "book" ? "books" : catSlug(p.topic) || "" })
   );
 });
 
