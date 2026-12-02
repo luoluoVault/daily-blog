@@ -1405,3 +1405,22 @@ section.more .band-head { margin-bottom: 16px; }
 .foot .foot-tag { margin: 22px 0 0; font: 400 18px/1.7 var(--display-serif, var(--serif)); color: var(--ink); letter-spacing: 0; }
 .foot .foot-plate span { font: 400 13px/1 var(--serif); color: var(--ink-2); }
 .menu-secs span { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* =========================================================
+   文章跟着主题换颜色:学习 墨绿 · 表达 棕 · 自我管理 蓝 · 思维与决策 红
+   顶部字标、标题、小标题、引语、播放器都用这个颜色
+   ========================================================= */
+.topic-c0 { --tc: var(--sec-0); } .topic-c1 { --tc: var(--sec-1); } .topic-c2 { --tc: var(--sec-2); } .topic-c3 { --tc: var(--sec-3); }
+.is-post .bar-title.wordmark { color: var(--tc); }
+.is-post .post-head h1 { color: var(--tc); }
+.is-post .post-head .tag { border-color: var(--tc); color: var(--tc); }
+.is-post .post-head .tag .num { color: var(--tc); opacity: 0.75; }
+.is-post .prose h2, .is-post .prose h3, .is-post .prose h4.mini { color: var(--tc); }
+.is-post .prose blockquote { color: var(--tc); border-left-color: color-mix(in srgb, var(--tc) 45%, transparent); }
+.is-post .lp-toggle, .is-post .listen-row .play { background: var(--tc) !important; }
+.is-post .lp-seek::-webkit-slider-runnable-track { background: linear-gradient(var(--tc), var(--tc)) 0 / var(--p, 0%) 100% no-repeat, var(--line); }
+.is-post .lp-seek::-moz-range-progress { background: var(--tc); }
+.is-post .lp-seek::-webkit-slider-thumb { background: var(--tc); }
+.is-post .lp-seek::-moz-range-thumb { background: var(--tc); }
+.is-post .progress { background: var(--tc); }
+.is-post .post-tags a:hover { border-color: var(--tc); color: var(--tc); }
