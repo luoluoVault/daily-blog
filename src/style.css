@@ -1331,3 +1331,5 @@ body.has-lp .player { display: none !important; }
 .is-home .plate-cn { margin-top: 6px; font-size: 13px; letter-spacing: 0.5em; padding-left: 0.5em; }
 .is-home .card-lead { padding-top: 26px; }
 .is-home .plate-cn { margin-top: 9px; }
+/* 副标题和导语:像英文排版一样写满一行再换行,不做平均断行 */
+.card-dek, .post-head .subtitle, .card-title { text-wrap: wrap; }
