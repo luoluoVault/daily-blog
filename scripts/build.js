@@ -200,14 +200,6 @@ try {
   if (_t === "light" || _t === "dark") document.documentElement.setAttribute("data-theme", _t);
   document.documentElement.style.setProperty("--fs", [0.9, 0.95, 1, 1.08, 1.16][_f] || 1);
 } catch (e) {}
-// 页面切换方向:进入文章 = 从右推入;返回 = 向右滑走(仿 iOS 导航)
-addEventListener("pagereveal", function (e) {
-  var a = window.navigation && navigation.activation;
-  if (!e.viewTransition || !a || !a.from || !a.entry) return;
-  var depth = function (u) { var p = new URL(u).pathname; return p.indexOf("/posts/") > -1 ? 2 : (p.slice(-1) === "/" || p.slice(-10) === "index.html") ? 0 : 1; };
-  var f = depth(a.from.url), t = depth(a.entry.url);
-  try { e.viewTransition.types.add(t > f ? "forward" : t < f ? "back" : "fade"); } catch (err) {}
-});
 </script>
 <script src="${base}/main.js?v=${V.js}" defer></script>
 </head>
@@ -215,13 +207,13 @@ addEventListener("pagereveal", function (e) {
 <div class="progress" aria-hidden="true"></div>
 <header class="bar">
   <div class="bar-left"><button type="button" class="menu-btn" aria-label="栏目菜单" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button>${page.includes("is-inner") ? `<a class="bar-side back" href="${base}/">‹ 返回</a>` : ""}</div>
-  <a class="bar-title wordmark" href="${base}/" lang="en" aria-label="${esc(config.title)}">daily notes</a>
+  <a class="bar-title wordmark" href="${base}/" lang="en" aria-label="${esc(config.title)}">Daily Notes</a>
   <div class="bar-right">${page.includes("is-post") ? `<button type="button" class="bar-listen" aria-label="听书：从当前位置开始朗读"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg></button>` : ""}<button type="button" class="bar-side right set-btn" aria-label="阅读设置" aria-expanded="false">Aa</button></div>
 </header>
 ${menu}
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
-  <div class="foot-plate"><b class="wordmark" lang="en">daily notes</b><span>${esc(config.title)}</span></div>
+  <div class="foot-plate"><b class="wordmark" lang="en">Daily Notes</b><span>${esc(config.title)}</span></div>
   <nav class="foot-nav"><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a></nav>
   <p class="colophon"><em>Est. MMXXVI</em> · ${esc(config.author)}编辑<br>正文排印 思源宋体 &amp; Playfair Display</p>
   <p>© ${new Date().getFullYear()} ${esc(config.title)}</p>
@@ -397,7 +389,7 @@ function mastheadFor(ed) {
   const storyMin = ed ? ed.stories.reduce((a, s) => a + s.minutes, 0) : 0;
   return `<header class="masthead">
   <div class="plate">
-    <h1 class="nameplate wordmark" lang="en" aria-label="${esc(config.title)} Daily Notes">daily notes</h1>
+    <h1 class="nameplate wordmark" lang="en" aria-label="${esc(config.title)} Daily Notes">Daily Notes</h1>
     <div class="plate-cn">${esc(config.title)}</div>
   </div>
   <div class="dateline">
