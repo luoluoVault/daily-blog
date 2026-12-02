@@ -747,7 +747,10 @@
   var curDoc = document, curUrl = location.href, external = false, queued = null, ending = false;
   var voice = null;
   function pickVoice() {
-    var vs = synth.getVoices().filter(function (v) { return /^zh(-|_)?(CN|Hans)?/i.test(v.lang); });
+    var all = synth.getVoices(), want = null;
+    try { want = localStorage.getItem("dbs:voice"); } catch (e) {}
+    if (want) { var hit = all.filter(function (v) { return v.name === want; })[0]; if (hit) { voice = hit; return; } }
+    var vs = all.filter(function (v) { return /^zh(-|_)?(CN|Hans)?/i.test(v.lang); });
     var prefer = ["Tingting", "Xiaoxiao", "Yunxi", "普通话", "Mandarin", "Chinese"];
     voice = vs.sort(function (a, b) {
       function score(v) { for (var i = 0; i < prefer.length; i++) if (v.name.indexOf(prefer[i]) > -1) return i; return 99; }
@@ -772,6 +775,7 @@
     if (playing) restartHere(); // 从当前词接着读
   }
   document.addEventListener("dbs:listen-rate", function () { var r = savedRate(); if (r !== rate) setRate(r, false); });
+  document.addEventListener("dbs:voice", function () { pickVoice(); if (playing) restartHere(); });
   // 朗读用的文字:去掉括号里的英文原名、期刊名,斜杠读作“或”
   function textOf(i) {
     return blocks[i].textContent.replace(/\s+/g, " ")
@@ -1148,5 +1152,40 @@
       btn.textContent = folded ? "展开全部 " + items.length + " 条" : "收起";
     });
     box.appendChild(btn);
+  });
+})();
+
+// ========== 阅读设置:选择朗读的声音 ==========
+// 列出这台设备、这个浏览器提供给网页的全部中文声音(在 Edge 里通常有微软的神经语音)
+(function () {
+  var row = document.querySelector(".set-voice-row"), synth = window.speechSynthesis;
+  if (!row || !synth || !window.SpeechSynthesisUtterance) return;
+  var sel = row.querySelector(".set-voice-sel"), note = row.querySelector(".set-voice-note"), tryBtn = row.querySelector(".set-voice-try");
+  function saved() { try { return localStorage.getItem("dbs:voice") || ""; } catch (e) { return ""; } }
+  function fill() {
+    var vs = synth.getVoices().filter(function (v) { return /^zh/i.test(v.lang); });
+    if (!vs.length) return;
+    row.hidden = false;
+    var cur = saved();
+    sel.innerHTML = '<option value="">自动选择</option>' + vs.map(function (v) {
+      var label = v.name.replace(/^Microsoft\s+/, "").replace(/\s*-\s*Chinese.*$/, "").replace(/\s*Online\s*\(Natural\)/i, "") + (v.localService ? "" : " · 在线");
+      return '<option value="' + v.name.replace(/"/g, "&quot;") + '"' + (v.name === cur ? " selected" : "") + ">" + label + "</option>";
+    }).join("");
+    var online = vs.filter(function (v) { return !v.localService || /Natural|Online/i.test(v.name); }).length;
+    note.textContent = "这里有 " + vs.length + " 个中文声音" + (online ? "，其中 " + online + " 个是在线的神经语音（通常最自然）" : "，没有在线的神经语音") + "。";
+  }
+  fill();
+  if (synth.addEventListener) synth.addEventListener("voiceschanged", fill);
+  sel.addEventListener("change", function () {
+    try { sel.value ? localStorage.setItem("dbs:voice", sel.value) : localStorage.removeItem("dbs:voice"); } catch (e) {}
+    document.dispatchEvent(new CustomEvent("dbs:voice"));
+  });
+  tryBtn.addEventListener("click", function () {
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance("你好，这是日知录。今天这一篇，我来读给你听。");
+    u.lang = "zh-CN";
+    var v = synth.getVoices().filter(function (x) { return x.name === sel.value; })[0];
+    if (v) u.voice = v;
+    synth.speak(u);
   });
 })();
