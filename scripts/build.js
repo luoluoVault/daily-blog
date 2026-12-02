@@ -70,7 +70,7 @@ function buildFonts() {
   const sets = [
     // 宋体 400 在手机上笔画太细:常规字重(400~600)用 600(SemiBold)的字形;
     // 粗体(700~900)统一用 900(Black),和加粗后的正文仍拉得开
-    ["noto-serif-sc", ["600", "900"]],
+    ["noto-serif-sc", ["600", "900", "400"]],
     ["playfair-display", ["400", "700", "900", "400-italic"]],
   ];
   let css = "";
@@ -80,6 +80,8 @@ function buildFonts() {
       let src = fs.readFileSync(path.join(dir, `${w}.css`), "utf8");
       if (pkg === "noto-serif-sc" && w === "600") src = src.replace(/font-weight: 600;/g, "font-weight: 400 600;");
       if (pkg === "noto-serif-sc" && w === "900") src = src.replace(/font-weight: 900;/g, "font-weight: 700 900;");
+      // 大标题专用:真正的 400 常规字重,另起字体名,只用在 28px 以上的标题,正文不受影响
+      if (pkg === "noto-serif-sc" && w === "400") src = src.replace(/font-family: 'Noto Serif SC';/g, "font-family: 'Noto Serif SC Display';");
       css += src.replace(
         /url\(\.\/files\/([^)]+?\.woff2)\) format\('woff2'\)(?:,\s*url\(\.\/files\/[^)]+?\.woff\) format\('woff'\))?/g,
         (_, file) => {
@@ -335,7 +337,7 @@ for (const p of posts) {
 }
 const pic = (p, cls = "pic", lazy = true) =>
   p.image ? `<div class="${cls}"><img src="${p.image.src}" alt="" width="1200" height="800"${lazy ? ' loading="lazy"' : ""} decoding="async"></div>` : "";
-const creditLine = (c) => (c ? [c.artist && c.artist !== "Unknown" ? c.artist : "", c.title, c.date].filter(Boolean).map(esc).join("，") : "");
+const creditLine = (c) => (c ? [c.artist && c.artist !== "Unknown" ? c.artist : "", c.title, c.date].filter(Boolean).map(esc).join(", ") : "");
 // 栏目标签:中文名 + 英文小字,颜色按栏目轮换
 const catLabel = (p) => {
   const name = p.type === "book" ? "读书" : p.section || "新知";
