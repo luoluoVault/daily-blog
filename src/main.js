@@ -514,20 +514,35 @@
       });
     });
     // 默认朗读速度:存一次,所有文章都按它读;正在朗读时立即生效
-    var LR = [1, 1.25, 1.5, 1.75, 2, 2.5, 3], lrVal = sheet.querySelector(".set-rate-val");
-    function lrGet() { try { var r = parseFloat(localStorage.getItem("dbs:listen-rate")); if (LR.indexOf(r) > -1) return LR.indexOf(r); } catch (e) {} return 0; }
+    var LR = (function () { for (var a = [], i = 5; i <= 50; i++) a.push(i / 10); return a; })(), lrVal = sheet.querySelector(".set-rate-val");
+    // 朗读速度 0.5～5 倍,每按一下加减 0.1;按住不放连续调整
+    function lrGet() { try { var r = Math.round(parseFloat(localStorage.getItem("dbs:listen-rate")) * 10) / 10; if (LR.indexOf(r) > -1) return LR.indexOf(r); } catch (e) {} return LR.indexOf(1); }
     function lrPaint() {
       var i = lrGet();
-      if (lrVal) lrVal.textContent = LR[i] + "×";
+      if (lrVal) lrVal.textContent = LR[i].toFixed(1) + "×";
       var minus = sheet.querySelector('[data-lr="-"]'), plus = sheet.querySelector('[data-lr="+"]');
       if (minus) minus.disabled = i === 0;
       if (plus) plus.disabled = i === LR.length - 1;
     }
     [].forEach.call(sheet.querySelectorAll("[data-lr]"), function (b) {
-      b.addEventListener("click", function () {
+      var holdT = null, repT = null, held = false;
+      function step() {
         var i = Math.max(0, Math.min(LR.length - 1, lrGet() + (b.dataset.lr === "+" ? 1 : -1)));
         try { localStorage.setItem("dbs:listen-rate", String(LR[i])); } catch (e) {}
         lrPaint();
+      }
+      function done() {
+        clearTimeout(holdT); clearInterval(repT);
+        if (held) document.dispatchEvent(new CustomEvent("dbs:listen-rate"));
+      }
+      b.addEventListener("pointerdown", function () {
+        held = false;
+        holdT = setTimeout(function () { held = true; repT = setInterval(step, 90); }, 450);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { b.addEventListener(ev, done); });
+      b.addEventListener("click", function () {
+        if (held) { held = false; return; } // 长按已经调过了
+        step();
         document.dispatchEvent(new CustomEvent("dbs:listen-rate"));
       });
     });
@@ -759,16 +774,16 @@
 
   // 网页朗读不受系统“语速”设置影响,只认这里的 rate;苹果设备上同样的数值听起来更慢,所以档位放宽到 3×。
   // 默认速度在“Aa 阅读设置”里设一次即可;播放中改速度、暂停再继续,都从刚才读到的那个词接着读,不重读整段。
-  var RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3], idx = -1, pos = 0, playing = false, bar = null, fails = 0, cur = null;
+  var RATES = (function () { for (var a = [], i = 5; i <= 50; i++) a.push(i / 10); return a; })(), idx = -1, pos = 0, playing = false, bar = null, fails = 0, cur = null;
   function savedRate() {
-    try { var r = parseFloat(localStorage.getItem("dbs:listen-rate")); if (RATES.indexOf(r) > -1) return RATES.indexOf(r); } catch (e) {}
-    return 0;
+    try { var r = Math.round(parseFloat(localStorage.getItem("dbs:listen-rate")) * 10) / 10; if (RATES.indexOf(r) > -1) return RATES.indexOf(r); } catch (e) {}
+    return RATES.indexOf(1);
   }
   var rate = savedRate();
   function setRate(i, persist) {
     rate = i;
     if (persist) { try { localStorage.setItem("dbs:listen-rate", String(RATES[rate])); } catch (e) {} }
-    if (bar) bar.querySelector(".pl-rate").textContent = RATES[rate] + "×";
+    if (bar) bar.querySelector(".pl-rate").textContent = RATES[rate].toFixed(1) + "×";
     if (playing) restartHere(); // 从当前词接着读
   }
   document.addEventListener("dbs:listen-rate", function () { var r = savedRate(); if (r !== rate) setRate(r, false); });
@@ -788,10 +803,10 @@
     if (!bar) {
       bar = document.createElement("div");
       bar.className = "player";
-      bar.innerHTML = '<button type="button" class="pl-toggle" aria-label="暂停"></button><div class="pl-info"><small>正在朗读 · 轻点段落可跳读</small><b></b></div><button type="button" class="pl-rate" aria-label="朗读速度">' + RATES[rate] + '×</button><button type="button" class="pl-close" aria-label="停止朗读">×</button><i class="pl-bar"></i>';
+      bar.innerHTML = '<button type="button" class="pl-toggle" aria-label="暂停"></button><div class="pl-info"><small>正在朗读 · 轻点段落可跳读</small><b></b></div><button type="button" class="pl-rate" aria-label="朗读速度">' + RATES[rate].toFixed(1) + '×</button><button type="button" class="pl-close" aria-label="停止朗读">×</button><i class="pl-bar"></i>';
       document.body.appendChild(bar);
       bar.querySelector(".pl-toggle").addEventListener("click", function () { playing ? pause() : resume(); });
-      bar.querySelector(".pl-rate").addEventListener("click", function () { setRate((rate + 1) % RATES.length, true); });
+      bar.querySelector(".pl-rate").addEventListener("click", function () { var sb = document.querySelector(".set-btn"); if (sb) sb.click(); });
       bar.querySelector(".pl-close").addEventListener("click", stop);
       requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add("show"); }); });
       document.body.classList.add("listening");
