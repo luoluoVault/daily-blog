@@ -397,7 +397,6 @@ function mastheadFor(ed) {
     <h1 class="nameplate wordmark" lang="en" aria-label="${esc(config.title)} Daily Notes">Daily Notes</h1>
     <div class="plate-cn">${esc(config.title)}</div>
   </div>
-  <div class="plate-date">${esc(cnDate(ed ? ed.date : new Date().toISOString().slice(0, 10)))}</div>
 </header>`;
 }
 
