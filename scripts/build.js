@@ -168,7 +168,7 @@ ${secs.map(([slug, name], i) => `      <li style="--i:${i}"><a class="c${i % 4}$
       <div><div class="menu-label">关于</div><a href="${base}/about.html">关于本刊</a></div>
       <div><div class="menu-label">回看</div><a href="${base}/archive.html"${active === "archive" ? ' class="on"' : ""}>往期</a><a href="${base}/feed.xml">RSS 订阅</a></div>
     </div>
-    <p class="menu-tag">一份写给大学生的日刊。每天一篇，闭上眼睛也能听。</p>
+    <p class="menu-tag">每天一篇，讲透一件值得知道的事。闭上眼睛也能听。</p>
   </nav>
 </div>`;
   return `<!doctype html>
