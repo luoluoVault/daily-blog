@@ -412,13 +412,13 @@ function frontPage(ed) {
   const others = stories.filter((s) => s !== lead);
   const leadHtml = lead ? card(lead, { cls: "card-lead", tag: "h2", eager: true }) : "";
   const num = data.number
-    ? `<div class="fp-mod fp-num reveal"><div class="label">今日数字 <em>By the Numbers</em></div><b>${esc(data.number.value)}</b><p>${esc(data.number.text)}</p></div>`
+    ? `<div class="fp-mod fp-num reveal"><div class="label en-label">By the Numbers</div><b>${esc(data.number.value)}</b><p>${esc(data.number.text)}</p></div>`
     : "";
   const word = data.word
-    ? `<div class="fp-mod fp-word reveal"><div class="label">今日一词 <em>Word of the Day</em></div><b>${esc(data.word.term)}</b>${data.word.en ? `<em class="en">${esc(data.word.en)}</em>` : ""}<p>${esc(data.word.text)}</p></div>`
+    ? `<div class="fp-mod fp-word reveal"><div class="label en-label">Word of the Day</div><b>${esc(data.word.term)}</b>${data.word.en ? `<em class="en">${esc(data.word.en)}</em>` : ""}<p>${esc(data.word.text)}</p></div>`
     : "";
   const quote = data.quote
-    ? `<figure class="fp-mod fp-quote reveal"><div class="label">一句话 <em>Quote</em></div><blockquote>${esc(data.quote.text)}</blockquote><figcaption>${esc(data.quote.by || "")}</figcaption></figure>`
+    ? `<figure class="fp-mod fp-quote reveal"><div class="label en-label">Quote</div><blockquote>${esc(data.quote.text)}</blockquote><figcaption>${esc(data.quote.by || "")}</figcaption></figure>`
     : "";
   const grid = others.length ? `<section class="cards">\n${others.map((s) => card(s)).join("\n")}\n</section>` : "";
   const bookHtml = book

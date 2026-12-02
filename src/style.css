@@ -1152,3 +1152,5 @@ section.more { margin-top: 104px; padding-top: 0; border-top: 0; }
 /* 文章页标题和首页一致:深墨色,不用绿色 */
 .post-head h1 { color: var(--ink); }
 .byline p { color: var(--ink-2); }
+/* 小栏目标签:只用英文,等宽大写 */
+.label.en-label { font: 500 12.5px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
