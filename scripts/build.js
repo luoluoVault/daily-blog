@@ -25,6 +25,13 @@ const CAT_DESC = {
   思维与决策: "想得清楚，选得更好",
   读书: "一本书，讲透它最值得的部分",
 };
+// 菜单里每个主题下面的说明:一句话 + 具体包括什么
+const MENU_DESC = {
+  学习: "怎样学得更快、记得更牢：记忆、复习、笔记、阅读与备考",
+  表达: "把想法说清楚、写明白：写作、汇报、提问，以及和人打交道",
+  自我管理: "管好时间，也照顾好心情：专注、习惯、情绪与睡眠",
+  思维与决策: "看清一件事，在不确定中选得更好：思维模型、哲学与人性",
+};
 // 主题页开头的导语
 const CAT_INTRO = {
   学习: "记忆、复习、笔记、阅读和备考。怎样让学过的东西真的留在脑子里，以及怎样让 AI 帮你学，而不是替你做。",
@@ -155,7 +162,7 @@ function layout({ title, content, desc = config.description, page = "", active =
   <div class="menu-top"><button type="button" class="menu-close" aria-label="收起菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
   <nav class="menu-in">
     <ul class="menu-secs">
-${secs.map(([slug, name], i) => `      <li style="--i:${i}"><a class="c${i % 4}${slug === active ? " on" : ""}" href="${catUrl(slug)}"><b>${esc(name)}</b><span>${esc(CAT_DESC[name] || "")}</span></a></li>`).join("\n")}
+${secs.map(([slug, name], i) => `      <li style="--i:${i}"><a class="c${i % 4}${slug === active ? " on" : ""}" href="${catUrl(slug)}"><b>${esc(name)}</b><span>${esc(MENU_DESC[name] || CAT_DESC[name] || "")}</span></a></li>`).join("\n")}
     </ul>
     <div class="menu-label">探索</div>
     <ul class="menu-more">
