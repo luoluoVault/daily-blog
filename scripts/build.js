@@ -397,6 +397,7 @@ function mastheadFor(ed) {
     <span class="greet" data-count="${ed ? ed.stories.length : 0}"></span>
     <span>${ed ? `今日 ${ed.stories.length} 篇 · 约 ${storyMin} 分钟` : ""}</span>
   </div>
+  ${ed && ed.lead ? `<button type="button" class="listen-edition" data-start="${url(ed.lead)}" data-intro="${esc(`${config.title}，${cnDate(ed.date)}。今天这一期一共 ${ed.stories.length} 篇，大约 ${storyMin} 分钟。`)}"><span class="le-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span><span class="le-text"><b>听今天这一期</b><small>${ed.stories.length} 篇连着读 · 约 ${storyMin} 分钟 · 可以闭上眼睛</small></span></button>` : ""}
 </header>`;
 }
 
