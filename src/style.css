@@ -1424,3 +1424,7 @@ section.more .band-head { margin-bottom: 16px; }
 .is-post .lp-seek::-moz-range-thumb { background: var(--tc); }
 .is-post .progress { background: var(--tc); }
 .is-post .post-tags a:hover { border-color: var(--tc); color: var(--tc); }
+/* 正文:一行约 19 个字,段落间距收紧一点,一屏能读到更多 */
+.prose { font-size: 17px; line-height: 1.85; }
+@media (max-width: 640px) { .prose { font-size: calc((100vw - 48px) / 19.6); } }
+.prose p { margin: 1.15em 0; }
