@@ -46,13 +46,6 @@
     if (!ticking) { ticking = true; requestAnimationFrame(update); }
   }, { passive: true });
   update();
-
-  // 3. 返回键:从本站点进来就退回上一页(保留原来的滚动位置),否则回首页
-  var back = document.querySelector(".bar .back");
-  if (back) back.addEventListener("click", function (e) {
-    var ref = document.referrer;
-    if (ref && new URL(ref).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
-  });
 })();
 
 // 长文目录:当前章节高亮 / 进度环 / iOS 底部抽屉(可下拉关闭)
