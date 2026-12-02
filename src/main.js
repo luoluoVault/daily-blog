@@ -1163,9 +1163,13 @@
   var sel = row.querySelector(".set-voice-sel"), note = row.querySelector(".set-voice-note"), tryBtn = row.querySelector(".set-voice-try");
   function saved() { try { return localStorage.getItem("dbs:voice") || ""; } catch (e) { return ""; } }
   function fill() {
-    var vs = synth.getVoices().filter(function (v) { return /^zh/i.test(v.lang); });
-    if (!vs.length) return;
     row.hidden = false;
+    var all = synth.getVoices(), vs = all.filter(function (v) { return /^zh/i.test(v.lang); });
+    if (!vs.length) {
+      sel.innerHTML = '<option value="">自动选择</option>';
+      note.textContent = all.length ? "这个浏览器提供了 " + all.length + " 个声音，但没有中文的。" : "正在读取这个浏览器的声音列表……如果一直是这句话，说明它没有把声音提供给网页。";
+      return;
+    }
     var cur = saved();
     sel.innerHTML = '<option value="">自动选择</option>' + vs.map(function (v) {
       var label = v.name.replace(/^Microsoft\s+/, "").replace(/\s*-\s*Chinese.*$/, "").replace(/\s*Online\s*\(Natural\)/i, "") + (v.localService ? "" : " · 在线");
@@ -1176,6 +1180,8 @@
   }
   fill();
   if (synth.addEventListener) synth.addEventListener("voiceschanged", fill);
+  // 有的安卓浏览器不触发 voiceschanged,隔一会儿再读几次
+  [400, 1200, 3000, 6000].forEach(function (t) { setTimeout(fill, t); });
   sel.addEventListener("change", function () {
     try { sel.value ? localStorage.setItem("dbs:voice", sel.value) : localStorage.removeItem("dbs:voice"); } catch (e) {}
     document.dispatchEvent(new CustomEvent("dbs:voice"));
