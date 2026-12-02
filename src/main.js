@@ -883,16 +883,11 @@
   }
   function onScreen(i) { var r = blocks[i] && blocks[i].getBoundingClientRect(); return !!r && r.bottom > 60 && r.top < innerHeight - 60; }
   // 暂停后如果已经滑到别处,就从眼前这段开始读;还在原处就接着刚才的词读
-  // 浏览器没有把中文语音提供给网页时(比如安卓上的 Edge),网页只能用系统自带的声音,很难听:
-  // 第一次点先提示改用浏览器自己的“大声朗读”,再点一次才用系统声音读
-  function noVoice() { return !synth.getVoices().some(function (v) { return /^zh/i.test(v.lang); }); }
   function toggleListen() {
     if (!bar) return play(-1); if (playing) return pause(); if (external) return resume(); onScreen(idx) ? resume() : play(-1); }
   if (listen) listen.addEventListener("click", toggleListen);
   // 首页“听今天这一期”:先读一句开场(iOS 要求第一句必须在点按时发出),同时去取头条,接着整期连读
   if (edBtn) edBtn.addEventListener("click", function () {
-    var alt = document.querySelector(".listen-alt");
-    if (!bar && alt && noVoice()) { location.href = alt.href; return; } // 没有好声音:直接去听书版,用浏览器自己的朗读
     if (bar && playing) { pause(); return; }
     if (bar && external) { resume(); return; }
     external = true; queued = new URL(edBtn.getAttribute("data-start"), location.href).href;
