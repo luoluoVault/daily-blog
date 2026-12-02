@@ -1220,3 +1220,10 @@ body.listening .le-play svg { fill: var(--paper); }
 .page-head { text-align: left; }
 .page-head h1 { font: 400 clamp(40px, 11vw, 56px)/1.15 var(--display-serif, var(--serif)); letter-spacing: 0; padding-left: 0; }
 .page-head .kicker { justify-content: flex-start; letter-spacing: 0.08em; }
+/* 标签 */
+.post-tags { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 2.4em 0 0; }
+.post-tags a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font: 400 14px/1 var(--sans); color: var(--ink-2); }
+.post-tags a::before { content: "#"; margin-right: 2px; color: var(--muted); }
+.tag-index { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+.tag-index a { display: block; padding: 10px 0; font: 400 22px/1.4 var(--display-serif, var(--serif)); color: var(--ink); }
+.tag-index span { margin-left: 4px; font-size: 0.8em; color: var(--muted); }

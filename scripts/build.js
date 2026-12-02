@@ -12,14 +12,17 @@ const outDir = path.join(root, "dist");
 const base = (process.env.BASE_URL ?? config.baseUrl ?? "").replace(/\/$/, "");
 
 // 四个主题:文章的 section、书的 category 填其中之一;“读书”是书的形式页
-const TOPICS = [["learning", "学习"], ["expression", "表达"], ["self", "自我管理"], ["thinking", "思维"]];
+const TOPICS = [["learning", "学习"], ["expression", "表达"], ["self", "自我管理"], ["thinking", "思维与决策"]];
 const CATS = [...TOPICS, ["books", "读书"]];
+// 标签:固定词表,每篇挂两三个(学 Farnam Street 的标签,让文章之间连成网)
+const TAGS = ["心理模型", "决策", "思考", "哲学", "心理学", "人性", "人物", "历史", "科学", "学习", "记忆", "阅读", "写作", "沟通", "专注", "习惯", "情绪", "健康", "AI", "理财", "书籍"];
+const tagUrl = (t) => `${base}/tags/${encodeURIComponent(t)}.html`;
 // 菜单里每个主题下面的一句话
 const CAT_DESC = {
   学习: "学得更快，记得更牢",
   表达: "说得清楚，写得明白",
   自我管理: "管好时间，也照顾好心情",
-  思维: "想得清楚，选得更好",
+  思维与决策: "想得清楚，选得更好",
   读书: "一本书，讲透它最值得的部分",
 };
 // 主题页开头的导语
@@ -27,7 +30,7 @@ const CAT_INTRO = {
   学习: "记忆、复习、笔记、阅读和备考。怎样让学过的东西真的留在脑子里，以及怎样让 AI 帮你学，而不是替你做。",
   表达: "论文和报告、汇报和演讲、邮件和消息，以及怎样和老师、同学、陌生人打交道。把想法说清楚、写明白，是会用一辈子的本事。",
   自我管理: "专注、计划、习惯、情绪、睡眠，还有生活费。把一天过成自己的，也照顾好自己的心情。",
-  思维: "思维模型、做决定的方法、怎样判断一条信息靠不靠谱。想得更清楚，选得更好。",
+  思维与决策: "思维模型、哲学、人性，以及做决定的方法：怎样看清一件事，怎样判断一条信息靠不靠谱，怎样在不确定里选得更好。",
   读书: "一本对成长有用的书，挑它最值得的部分讲透：在说什么，哪里对你有用，哪里要打折扣。",
 };
 const catSlug = (name) => (CATS.find((c) => c[1] === name) || [])[0];
@@ -159,6 +162,7 @@ ${secs.map(([slug, name], i) => `      <li style="--i:${i}"><a class="c${i % 4}$
       <li style="--i:${secs.length + 1}"><a href="${base}/"${active === "home" ? ' class="on"' : ""}>今日</a></li>
       <li style="--i:${secs.length + 2}"><a href="${catUrl("books")}"${active === "books" ? ' class="on"' : ""}>读书</a></li>
       <li style="--i:${secs.length + 3}"><a href="${base}/listen.html">收听</a></li>
+      <li style="--i:${secs.length + 3}"><a href="${base}/tags.html"${active === "tags" ? ' class="on"' : ""}>标签</a></li>
       <li style="--i:${secs.length + 4}"><a href="${base}/archive.html"${active === "archive" ? ' class="on"' : ""}>往期</a></li>
       <li style="--i:${secs.length + 5}"><a href="${base}/about.html">关于本刊</a></li>
     </ul>
@@ -514,11 +518,21 @@ ${body}
   if (ed === editions[0]) fs.writeFileSync(path.join(outDir, "listen.html"), listenPage); // 菜单里的“收听”:永远是最新一天
 }
 
+// ---------- 标签页 ----------
+fs.mkdirSync(path.join(outDir, "tags"), { recursive: true });
+const tagCount = (t) => posts.filter((p) => p.tags.includes(t)).length;
+const usedTags = [...TAGS, ...new Set(posts.flatMap((p) => p.tags).filter((t) => !TAGS.includes(t)))].filter((t) => tagCount(t));
+
 // ---------- 往期 & 栏目页 ----------
 function indexPage(file, heading, sub, inner, active, intro = "") {
   const content = `<header class="page-head reveal"><div class="kicker">${esc(sub)}</div><h1>${esc(heading)}</h1>${intro ? `<p class="page-intro">${esc(intro)}</p>` : ""}</header>\n${inner}`;
   fs.writeFileSync(path.join(outDir, file), layout({ title: `${heading} · ${config.title}`, content, page: "is-inner", active }));
 }
+for (const t of usedTags) {
+  const list = posts.filter((p) => p.tags.includes(t));
+  indexPage(`tags/${t}.html`, t, `标签 · ${list.length} 篇`, `<section class="cards cards-list">${list.map((p) => card(p)).join("\n")}</section>`, "tags");
+}
+indexPage("tags.html", "标签", `${usedTags.length} 个标签`, `<ul class="tag-index">${usedTags.map((t) => `<li><a href="${tagUrl(t)}">${esc(t)}<span>（${tagCount(t)}）</span></a></li>`).join("")}</ul>`, "tags");
 indexPage("archive.html", "往期", `共 ${editions.length} 期`, editionRows(editions), "archive");
 for (const [slug, name] of CATS) {
   const list = slug === "books" ? posts.filter((p) => p.type === "book") : posts.filter((p) => p.topic === name);
@@ -569,6 +583,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
   ${points ? `<section class="keypoints"><h2 class="label">要点 <em>Highlights</em></h2><ol class="points">${points}</ol></section>` : ""}
   <div class="prose${p.nodrop ? " nodrop" : ""}">${p.html}</div>
   ${p.source ? `<p class="source"><b>参考</b>${esc(p.source)}${/^https?:\/\//.test(p.link) ? ` <a class="src-link" href="${esc(p.link)}" target="_blank" rel="noopener">原文 ↗</a>` : ""}</p>` : ""}
+  ${p.tags.length ? `<p class="post-tags">${p.tags.map((t) => `<a href="${tagUrl(t)}">${esc(t)}</a>`).join("")}</p>` : ""}
   <div class="endmark">— 完 —</div>
 </article>
 ${tocHtml}
