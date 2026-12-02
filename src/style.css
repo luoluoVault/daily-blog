@@ -1297,3 +1297,19 @@ body.listening .le-play svg { fill: var(--paper); }
 .lp-time { display: flex; justify-content: space-between; margin-top: 2px; font: 400 12.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 /* 有文章播放器时,不再显示底部的播放条 */
 body.has-lp .player { display: none !important; }
+/* 播放器收紧成一行:后退 · 播放 · 前进 · 进度 · 倍速 */
+.lp.on { padding: 8px 24px; }
+.lp-row { gap: 6px; }
+.lp-back, .lp-fwd { width: 34px; height: 34px; }
+.lp-back svg, .lp-fwd svg { width: 26px; height: 26px; }
+.lp-toggle { width: 40px; height: 40px; }
+.lp-toggle svg { width: 18px; height: 18px; }
+.lp-toggle .i-pause { stroke-width: 2.4; }
+.lp-mid { flex: 1; min-width: 0; margin: 0 6px; }
+.lp-seek { height: 18px; margin: 4px 0 0; }
+.lp-seek::-webkit-slider-runnable-track { height: 3px; }
+.lp-seek::-moz-range-track, .lp-seek::-moz-range-progress { height: 3px; }
+.lp-seek::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -4.5px; }
+.lp-seek::-moz-range-thumb { width: 12px; height: 12px; }
+.lp-time { margin-top: 0; font-size: 11px; color: var(--muted); }
+.lp-rate { min-width: 2.8em; height: 34px; font-size: 14px !important; color: var(--ink-2) !important; }
