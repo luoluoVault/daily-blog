@@ -835,10 +835,10 @@
     if (ending) { stop(); return; }
     if (queued) { var q = queued; queued = null; return continueTo(q, ""); }
     var a = curDoc.querySelector(".next-read .next-card"), small = a && a.querySelector("small");
-    if (a && !/深度阅读/.test(small ? small.textContent : "")) return continueTo(new URL(a.getAttribute("href"), curUrl).href, "下一篇。");
+    if (a && !/深度阅读|读书/.test(small ? small.textContent : "")) return continueTo(new URL(a.getAttribute("href"), curUrl).href, "下一篇。");
     ending = true;
     var book = a ? a.querySelector("span") : null;
-    blocks.push(mk(book ? "今天的技能课听完了。本期的深度阅读是《" + book.textContent + "》，想听的话，打开它再点朗读。" : "这一期听完了。"));
+    blocks.push(mk(book ? "今天的文章听完了。这一期还有一本书，《" + book.textContent + "》，想听的话，打开它再点朗读。" : "这一期听完了。"));
     speak(blocks.length - 1, 0);
   }
   function continueTo(href, prefix) {

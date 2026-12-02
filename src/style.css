@@ -1203,3 +1203,20 @@ body.listening .le-play svg { fill: var(--paper); }
 .listen-piece { padding-top: 48px; border-top: 1px solid var(--line); margin-top: 40px; }
 .lp-no { margin: 0 0 6px; font: 500 14px/1.4 var(--sans); letter-spacing: 0.1em; color: var(--accent); }
 .lp-end { margin: 56px 0 24px; text-align: center; font: 400 15px/1.6 var(--sans); color: var(--muted); }
+
+/* 主题页导语 */
+.page-intro { max-width: 34em; margin: 18px 0 0; font: 400 17px/1.8 var(--sans); color: var(--ink-2); letter-spacing: 0.02em; }
+/* 首页:四个主题 */
+.band-topics { background: var(--paper-2); }
+.topics { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.topics a { display: block; padding: 22px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.topics li:first-child a { border-top: 0; padding-top: 0; }
+.topics b { display: block; font: 400 clamp(30px, 8.4vw, 40px)/1.2 var(--display-serif, var(--serif)); color: var(--c); }
+.topics span { display: block; margin-top: 6px; font: 400 16px/1.6 var(--sans); color: var(--ink-2); }
+.topics small { display: block; margin-top: 4px; font: 400 13px/1.4 var(--sans); color: var(--muted); }
+.topics .c0 { --c: var(--sec-0); } .topics .c1 { --c: var(--sec-1); } .topics .c2 { --c: var(--sec-2); } .topics .c3 { --c: var(--sec-3); }
+@media (min-width: 900px) { .topics { grid-template-columns: 1fr 1fr; column-gap: 64px; } .topics li:nth-child(2) a { border-top: 0; padding-top: 0; } }
+/* 主题页 / 往期页标题:左对齐、常规字重,和首页卡片一致 */
+.page-head { text-align: left; }
+.page-head h1 { font: 400 clamp(40px, 11vw, 56px)/1.15 var(--display-serif, var(--serif)); letter-spacing: 0; padding-left: 0; }
+.page-head .kicker { justify-content: flex-start; letter-spacing: 0.08em; }
