@@ -320,12 +320,14 @@ const posts = fs
 const editions = [...new Set(posts.map((p) => p.date))].sort().map((date, i) => {
   const list = posts.filter((p) => p.date === date);
   const stories = list.filter((p) => p.type === "story").sort((a, b) => (b.lead - a.lead) || (a.order - b.order) || (a.slug < b.slug ? -1 : 1));
-  const book = list.find((p) => p.type === "book") || null;
+  const books = list.filter((p) => p.type === "book").sort((a, b) => (a.order - b.order) || (a.slug < b.slug ? -1 : 1));
+  const book = books[0] || null;
   const lead = stories.find((p) => p.lead) || stories[0] || null;
   const f = path.join(root, "editions", `${date}.json`);
   const data = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
-  const order = [...(lead ? [lead] : []), ...stories.filter((p) => p !== lead), ...(book ? [book] : [])];
-  const ed = { date, no: i + 1, stories, book, lead, data, order };
+  // 每天讲一本书:书排在最前,以前的短文排在后面
+  const order = [...books, ...(lead ? [lead] : []), ...stories.filter((p) => p !== lead)];
+  const ed = { date, no: i + 1, stories, books, book, lead, data, order };
   list.forEach((p) => { p.issue = ed.no; p.edition = ed; });
   return ed;
 }).reverse(); // 最新一期在前
@@ -416,8 +418,8 @@ ${list
 // ---------- 每期报纸 ----------
 const edUrl = (ed) => `${base}/editions/${ed.date}.html`;
 
-// 当天要连着听的:有文章就听文章(书留给单独点开);只有一本书就听这本书
-const listenItems = (ed) => (ed ? (ed.stories.length ? ed.stories : ed.book ? [ed.book] : []) : []);
+// 当天要连着听的:按头版顺序,书在前
+const listenItems = (ed) => (ed ? ed.order : []);
 function mastheadFor(ed) {
   return `<header class="masthead">
   <div class="plate">
@@ -428,34 +430,14 @@ function mastheadFor(ed) {
 }
 
 function frontPage(ed) {
-  const { stories, book, lead, data } = ed;
-  const others = stories.filter((s) => s !== lead);
-  const top = lead || book;
-  const leadHtml = top ? card(top, { cls: "card-lead", tag: "h2", eager: true }) : "";
-  const num = data.number
-    ? `<div class="fp-mod fp-num reveal"><div class="label en-label">By the Numbers</div><b>${esc(data.number.value)}</b><p>${esc(data.number.text)}</p></div>`
-    : "";
-  const word = data.word
-    ? `<div class="fp-mod fp-word reveal"><div class="label en-label">Word of the Day</div><b>${esc(data.word.term)}</b>${data.word.en ? `<em class="en">${esc(data.word.en)}</em>` : ""}<p>${esc(data.word.text)}</p></div>`
-    : "";
-  const quote = data.quote
-    ? `<figure class="fp-mod fp-quote reveal"><div class="label en-label">Quote</div><blockquote>${esc(data.quote.text)}</blockquote><figcaption>${esc(data.quote.by || "")}</figcaption></figure>`
-    : "";
-  const grid = others.length ? `<section class="cards">\n${others.map((s) => card(s)).join("\n")}\n</section>` : "";
-  const bookHtml = book && book !== top
-    ? `<section class="band band-book">
-  <div class="band-head reveal"><h2>读书</h2><span>${esc(CAT_DESC["读书"])}</span></div>
-  ${card(book, { cls: "card-lead" })}
-</section>`
-    : "";
-  const mods = num + word + quote;
+  const { stories, books, lead } = ed;
+  // 头版只放书;有书的日子,以前那种短文放在下面一栏
+  const tops = books.length ? books : lead ? [lead] : [];
+  const rest = books.length ? stories : stories.filter((s) => s !== lead);
+  const leadHtml = tops.map((p, i) => card(p, { cls: "card-lead", tag: "h2", eager: i === 0 })).join("\n");
+  const grid = rest.length ? `<section class="cards">\n${rest.map((s) => card(s)).join("\n")}\n</section>` : "";
   return `${leadHtml}
-${grid}
-${mods ? `<section class="band band-mods">
-  <div class="band-head reveal"><h2>今日小栏目</h2><span>两分钟读完</span></div>
-  <div class="mods">${mods}</div>
-</section>` : ""}
-${bookHtml}`;
+${books.length && rest.length ? `<section class="more"><div class="band-head reveal"><h2>短文</h2></div><div class="rows">\n${rest.map(rowCard).join("\n")}\n</div></section>` : grid}`;
 }
 
 function editionRows(list) {
@@ -465,9 +447,9 @@ ${list
     (ed) => `  <article class="row reveal"><a class="press" href="${edUrl(ed)}">
     <div class="row-meta"><span class="num">${no(ed.no)}</span><span>${esc(cnDate(ed.date, false))}</span><span class="cat">${ed.order.length} 篇</span></div>
     <div class="row-main">
-      <h3>${esc((ed.lead || ed.book).title)}</h3>
-      ${ed.stories.length > 1 ? `<ul class="ed-heads">${ed.stories.filter((s) => s !== ed.lead).map((s) => `<li><b>${esc(s.section)}</b>${esc(s.title)}</li>`).join("")}</ul>` : ""}
-      ${ed.book ? `<div class="row-book">读书 ${bookName(ed.book)}${ed.book.bookEn ? ` <em>${esc(ed.book.bookEn)}</em>` : ""}</div>` : ""}
+      <h3>${esc((ed.book || ed.lead).title)}</h3>
+      ${ed.stories.length > (ed.book ? 0 : 1) ? `<ul class="ed-heads">${ed.stories.filter((s) => ed.book || s !== ed.lead).map((s) => `<li><b>${esc(s.section)}</b>${esc(s.title)}</li>`).join("")}</ul>` : ""}
+      ${ed.books.length ? `<div class="row-book">读书 ${ed.books.map(bookName).join("")}</div>` : ""}
     </div>
   </a></article>`
   )
