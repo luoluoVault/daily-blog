@@ -211,7 +211,7 @@ try {
 <header class="bar">
   <div class="bar-left"><button type="button" class="menu-btn" aria-label="栏目菜单" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button></div>
   <a class="bar-title wordmark" href="${base}/" lang="en" aria-label="${esc(config.title)}">Daily Notes</a>
-  <div class="bar-right">${page.includes("is-post") ? `<button type="button" class="bar-listen" aria-label="听书：从当前位置开始朗读"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg></button>` : ""}<button type="button" class="bar-side right set-btn" aria-label="阅读设置" aria-expanded="false">Aa</button></div>
+  <div class="bar-right"><button type="button" class="bar-side right set-btn" aria-label="阅读设置" aria-expanded="false">Aa</button></div>
 </header>
 ${menu}
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
@@ -554,11 +554,9 @@ const playerHtml = (p) => `<div class="lp">
       <button type="button" class="lp-back" aria-label="后退 15 秒">${ICON_BACK}</button>
       <button type="button" class="lp-toggle" aria-label="暂停"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></button>
       <button type="button" class="lp-fwd" aria-label="前进 15 秒">${ICON_FWD}</button>
-      <span class="lp-sp"></span>
+      <div class="lp-mid"><input type="range" class="lp-seek" min="0" max="1000" step="1" value="0" aria-label="朗读进度"><div class="lp-time"><span class="lp-el">0:00</span><span class="lp-re"></span></div></div>
       <button type="button" class="lp-rate" aria-label="朗读速度">1.0×</button>
     </div>
-    <input type="range" class="lp-seek" min="0" max="1000" step="1" value="0" aria-label="朗读进度">
-    <div class="lp-time"><span class="lp-el">0:00</span><span class="lp-re"></span></div>
   </div>
 </div>`;
 posts.forEach((p) => {
