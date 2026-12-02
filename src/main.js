@@ -517,9 +517,11 @@
     var LR = (function () { for (var a = [], i = 5; i <= 50; i++) a.push(i / 10); return a; })(), lrVal = sheet.querySelector(".set-rate-val");
     // 朗读速度 0.5～5 倍,每按一下加减 0.1;按住不放连续调整
     function lrGet() { try { var r = Math.round(parseFloat(localStorage.getItem("dbs:listen-rate")) * 10) / 10; if (LR.indexOf(r) > -1) return LR.indexOf(r); } catch (e) {} return LR.indexOf(1); }
+    var lrRange = sheet.querySelector(".set-rate-range");
     function lrPaint() {
       var i = lrGet();
       if (lrVal) lrVal.textContent = LR[i].toFixed(1) + "×";
+      if (lrRange) { lrRange.value = LR[i]; lrRange.style.setProperty("--p", (i / (LR.length - 1) * 100) + "%"); }
       var minus = sheet.querySelector('[data-lr="-"]'), plus = sheet.querySelector('[data-lr="+"]');
       if (minus) minus.disabled = i === 0;
       if (plus) plus.disabled = i === LR.length - 1;
@@ -546,6 +548,14 @@
         document.dispatchEvent(new CustomEvent("dbs:listen-rate"));
       });
     });
+    // 滑动条:拖动时只更新数字,松手后才让正在朗读的声音换速度
+    if (lrRange) {
+      lrRange.addEventListener("input", function () {
+        try { localStorage.setItem("dbs:listen-rate", String(Math.round(parseFloat(lrRange.value) * 10) / 10)); } catch (e) {}
+        lrPaint();
+      });
+      lrRange.addEventListener("change", function () { document.dispatchEvent(new CustomEvent("dbs:listen-rate")); });
+    }
     btn.addEventListener("click", lrPaint);
     lrPaint();
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { applyTheme(theme); });

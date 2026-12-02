@@ -1230,3 +1230,17 @@ body.listening .le-play svg { fill: var(--paper); }
 /* 阅读设置面板:内容多时可以在面板里上下滑 */
 .settings { max-height: 86vh; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; }
 .listen-alt { padding: 10px 0 12px; font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+
+/* 朗读速度:滑动条 + 两端微调 */
+.set-rate-row { display: block; }
+.set-rate-head { display: flex; justify-content: space-between; align-items: baseline; }
+.set-rate-head .set-rate-val { font: 400 17px/1 var(--sans); color: var(--ink); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.set-rate-ctl { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.set-rate-ctl button { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--ink); font: 300 26px/1 var(--sans); cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.set-rate-ctl button:disabled { color: var(--line); }
+.set-rate-range { flex: 1; min-width: 0; height: 32px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.set-rate-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--p, 11%) 100% no-repeat, var(--line); }
+.set-rate-range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
+.set-rate-range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.set-rate-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--accent); border: 3px solid var(--paper); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.set-rate-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px solid var(--paper); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
