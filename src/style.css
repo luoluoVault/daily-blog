@@ -1172,3 +1172,16 @@ section.more { margin-top: 104px; padding-top: 0; border-top: 0; }
 .nameplate.wordmark, .bar-title.wordmark { letter-spacing: -0.01em; }
 /* 顶栏加高(学 psyche):66px,字标放大 */
 .bar-title.wordmark { font-size: clamp(25px, 7.6vw, 31px); }
+
+/* =========================================================
+   要点 Key Points(学 Psyche Guides):每条 = 加粗的一句建议 + 一句说明
+   和正文小标题一一对应;默认只露前三条,可展开
+   ========================================================= */
+.keys { margin: 2.2em 0 2.6em; padding: 26px 0 8px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
+.keys-label { margin-bottom: 14px; font: 500 12.5px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.12em; color: var(--accent); }
+.prose .keys ul { list-style: none; margin: 0; padding: 0; }
+.prose .keys li { margin: 0; padding: 12px 0; font: 400 0.88em/1.8 var(--sans); color: var(--ink-2); border-top: 1px solid var(--line); }
+.prose .keys li:first-child { border-top: 0; padding-top: 0; }
+.prose .keys li b { display: block; margin-bottom: 2px; font: 400 1.12em/1.6 var(--display-serif, var(--serif)); color: var(--ink); }
+.keys.folded li:nth-child(n + 4) { display: none; }
+.keys-more { display: block; margin: 4px 0 14px; padding: 6px 0; border: 0; background: none; cursor: pointer; font: 500 14px/1 var(--sans); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }

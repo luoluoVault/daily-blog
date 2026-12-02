@@ -1070,3 +1070,19 @@
   });
   window.addEventListener("pageshow", close);
 })();
+
+// ========== 要点 Key Points:默认只露前三条 ==========
+(function () {
+  [].forEach.call(document.querySelectorAll(".keys"), function (box) {
+    var items = box.querySelectorAll("li");
+    if (items.length <= 3) return;
+    box.classList.add("folded");
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "keys-more"; btn.textContent = "展开全部 " + items.length + " 条";
+    btn.addEventListener("click", function () {
+      var folded = box.classList.toggle("folded");
+      btn.textContent = folded ? "展开全部 " + items.length + " 条" : "收起";
+    });
+    box.appendChild(btn);
+  });
+})();
