@@ -1323,3 +1323,11 @@ body.has-lp .player { display: none !important; }
 .bar { transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), -webkit-backdrop-filter 0.35s, backdrop-filter 0.35s, transform 0.6s var(--ease), opacity 0.5s var(--ease); }
 .bar:not(.solid) { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .is-home .plate { padding-top: 6px; }
+
+/* 首页:刊名和菜单、Aa 在同一行,下面一行小字,然后直接是头条 */
+.is-home main { padding-top: env(safe-area-inset-top); }
+.is-home .plate { padding: calc((var(--bar-h) - 42px) / 2) 0 0; }
+.is-home .nameplate.wordmark { font-size: 42px; line-height: 42px; }
+.is-home .plate-cn { margin-top: 6px; font-size: 13px; letter-spacing: 0.5em; padding-left: 0.5em; }
+.is-home .card-lead { padding-top: 26px; }
+.is-home .plate-cn { margin-top: 9px; }
