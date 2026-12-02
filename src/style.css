@@ -1318,3 +1318,8 @@ body.has-lp .player { display: none !important; }
 .plate-date { margin: 0 0 8px; text-align: center; font: 400 13px/1.6 var(--sans); color: var(--muted); letter-spacing: 0.08em; }
 .is-home .card-lead { padding-top: 28px; }
 .card-dek { text-wrap: balance; }
+
+/* 顶栏:在页面顶部时透明、没有分隔线,和下面的报头连成一体;往下滚动后才出现底色和细线 */
+.bar { transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), -webkit-backdrop-filter 0.35s, backdrop-filter 0.35s, transform 0.6s var(--ease), opacity 0.5s var(--ease); }
+.bar:not(.solid) { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.is-home .plate { padding-top: 6px; }
