@@ -438,6 +438,7 @@
     if (e.button > 0) return;
     var el = e.target.closest(ALL);
     if (!el || el.disabled) return;
+    if (el.matches(".card .press")) return; // 首页图文卡片点了直接打开,不做按压缩放
     release(true);
     var type = typeOf(el);
     cur = { el: el, type: type, t0: performance.now(), x: e.clientX, y: e.clientY, anims: down(el, type) };

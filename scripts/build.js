@@ -70,7 +70,7 @@ function buildFonts() {
   const sets = [
     // 宋体 400 在手机上笔画太细:常规字重(400~600)用 600(SemiBold)的字形;
     // 粗体(700~900)统一用 900(Black),和加粗后的正文仍拉得开
-    ["noto-serif-sc", ["600", "900"]],
+    ["noto-serif-sc", ["600", "900", "400"]],
     ["playfair-display", ["400", "700", "900", "400-italic"]],
   ];
   let css = "";
@@ -80,6 +80,8 @@ function buildFonts() {
       let src = fs.readFileSync(path.join(dir, `${w}.css`), "utf8");
       if (pkg === "noto-serif-sc" && w === "600") src = src.replace(/font-weight: 600;/g, "font-weight: 400 600;");
       if (pkg === "noto-serif-sc" && w === "900") src = src.replace(/font-weight: 900;/g, "font-weight: 700 900;");
+      // 大标题专用:真正的 400 常规字重,另起字体名,只用在 28px 以上的标题,正文不受影响
+      if (pkg === "noto-serif-sc" && w === "400") src = src.replace(/font-family: 'Noto Serif SC';/g, "font-family: 'Noto Serif SC Display';");
       css += src.replace(
         /url\(\.\/files\/([^)]+?\.woff2)\) format\('woff2'\)(?:,\s*url\(\.\/files\/[^)]+?\.woff\) format\('woff'\))?/g,
         (_, file) => {
@@ -198,14 +200,6 @@ try {
   if (_t === "light" || _t === "dark") document.documentElement.setAttribute("data-theme", _t);
   document.documentElement.style.setProperty("--fs", [0.9, 0.95, 1, 1.08, 1.16][_f] || 1);
 } catch (e) {}
-// 页面切换方向:进入文章 = 从右推入;返回 = 向右滑走(仿 iOS 导航)
-addEventListener("pagereveal", function (e) {
-  var a = window.navigation && navigation.activation;
-  if (!e.viewTransition || !a || !a.from || !a.entry) return;
-  var depth = function (u) { var p = new URL(u).pathname; return p.indexOf("/posts/") > -1 ? 2 : (p.slice(-1) === "/" || p.slice(-10) === "index.html") ? 0 : 1; };
-  var f = depth(a.from.url), t = depth(a.entry.url);
-  try { e.viewTransition.types.add(t > f ? "forward" : t < f ? "back" : "fade"); } catch (err) {}
-});
 </script>
 <script src="${base}/main.js?v=${V.js}" defer></script>
 </head>
@@ -213,13 +207,13 @@ addEventListener("pagereveal", function (e) {
 <div class="progress" aria-hidden="true"></div>
 <header class="bar">
   <div class="bar-left"><button type="button" class="menu-btn" aria-label="栏目菜单" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button>${page.includes("is-inner") ? `<a class="bar-side back" href="${base}/">‹ 返回</a>` : ""}</div>
-  <a class="bar-title" href="${base}/">${esc(config.title)}</a>
+  <a class="bar-title wordmark" href="${base}/" lang="en" aria-label="${esc(config.title)}">Daily Notes</a>
   <div class="bar-right">${page.includes("is-post") ? `<button type="button" class="bar-listen" aria-label="听书：从当前位置开始朗读"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg></button>` : ""}<button type="button" class="bar-side right set-btn" aria-label="阅读设置" aria-expanded="false">Aa</button></div>
 </header>
 ${menu}
 ${content.includes("<!--SECTIONS-->") ? `<main>\n${content.replace("<!--SECTIONS-->", sections)}\n</main>` : `${sections}\n<main>\n${content}\n</main>`}
 <footer class="foot">
-  <div class="foot-plate">${esc(config.title)}<span>Daily Notes</span></div>
+  <div class="foot-plate"><b class="wordmark" lang="en">Daily Notes</b><span>${esc(config.title)}</span></div>
   <nav class="foot-nav"><a href="${base}/about.html">关于本刊</a><a href="${base}/archive.html">往期</a></nav>
   <p class="colophon"><em>Est. MMXXVI</em> · ${esc(config.author)}编辑<br>正文排印 思源宋体 &amp; Playfair Display</p>
   <p>© ${new Date().getFullYear()} ${esc(config.title)}</p>
@@ -335,7 +329,7 @@ for (const p of posts) {
 }
 const pic = (p, cls = "pic", lazy = true) =>
   p.image ? `<div class="${cls}"><img src="${p.image.src}" alt="" width="1200" height="800"${lazy ? ' loading="lazy"' : ""} decoding="async"></div>` : "";
-const creditLine = (c) => (c ? [c.artist && c.artist !== "Unknown" ? c.artist : "", c.title, c.date].filter(Boolean).map(esc).join("，") : "");
+const creditLine = (c) => (c ? [c.artist && c.artist !== "Unknown" ? c.artist : "", c.title, c.date].filter(Boolean).map(esc).join(", ") : "");
 // 栏目标签:中文名 + 英文小字,颜色按栏目轮换
 const catLabel = (p) => {
   const name = p.type === "book" ? "读书" : p.section || "新知";
@@ -395,9 +389,8 @@ function mastheadFor(ed) {
   const storyMin = ed ? ed.stories.reduce((a, s) => a + s.minutes, 0) : 0;
   return `<header class="masthead">
   <div class="plate">
-    <div class="plate-top"><em>Vol. I</em><span></span><em>Est. MMXXVI</em><span></span><em>No. ${ed ? String(ed.no).padStart(3, "0") : "000"}</em></div>
-    <h1 class="nameplate">${esc(config.title)}</h1>
-    <div class="plate-en">Daily Notes</div>
+    <h1 class="nameplate wordmark" lang="en" aria-label="${esc(config.title)} Daily Notes">Daily Notes</h1>
+    <div class="plate-cn">${esc(config.title)}</div>
   </div>
   <div class="dateline">
     <span>${esc(cnDate(ed ? ed.date : new Date().toISOString().slice(0, 10)))}</span>
