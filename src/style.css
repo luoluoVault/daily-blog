@@ -1404,3 +1404,4 @@ section.more .band-head { margin-bottom: 16px; }
 @media (min-width: 720px) { .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rail-track .card { flex-basis: 300px; } }
 .foot .foot-tag { margin: 22px 0 0; font: 400 18px/1.7 var(--display-serif, var(--serif)); color: var(--ink); letter-spacing: 0; }
 .foot .foot-plate span { font: 400 13px/1 var(--serif); color: var(--ink-2); }
+.menu-secs span { word-break: keep-all; overflow-wrap: anywhere; }
