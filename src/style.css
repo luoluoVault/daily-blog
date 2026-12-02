@@ -1355,3 +1355,9 @@ body.menu-open::after { opacity: 1; }
 .menu-more a { padding: 8px 0; font: 400 40px/1.25 var(--display-serif, var(--serif)); color: var(--ink); }
 .menu-more a.on { color: var(--ink); }
 .menu-cols .menu-label { letter-spacing: 0.04em; }
+.menu-secs a { padding: 8px 0; }
+.menu-secs b { font-size: 34px; }
+.menu-secs span { font-size: 15px; }
+.menu-more a { padding: 6px 0; font-size: 30px; }
+.menu-cols a { font-size: 17px; }
+.menu-tag { font-size: 16px; }
