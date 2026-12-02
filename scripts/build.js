@@ -323,6 +323,34 @@ if (fs.existsSync(path.join(root, "CNAME"))) fs.copyFileSync(path.join(root, "CN
 for (const f of ["style.css", "main.js"]) fs.copyFileSync(path.join(root, "src", f), path.join(outDir, f));
 
 const bookName = (p) => (p.book ? `《${esc(p.book)}》` : "");
+
+// ---------- 配图:src/img/<文件名去掉日期>.jpg,出处写在 src/img/credits.json ----------
+const imgDir = path.join(root, "src", "img");
+const credits = fs.existsSync(path.join(imgDir, "credits.json")) ? JSON.parse(fs.readFileSync(path.join(imgDir, "credits.json"), "utf8")) : {};
+fs.mkdirSync(path.join(outDir, "img"), { recursive: true });
+for (const f of fs.readdirSync(imgDir).filter((f) => /\.(jpe?g|png|webp)$/.test(f))) fs.copyFileSync(path.join(imgDir, f), path.join(outDir, "img", f));
+for (const p of posts) {
+  const key = p.slug.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+  if (fs.existsSync(path.join(imgDir, `${key}.jpg`))) p.image = { src: `${base}/img/${key}.jpg`, credit: credits[key] || null };
+}
+const pic = (p, cls = "pic", lazy = true) =>
+  p.image ? `<div class="${cls}"><img src="${p.image.src}" alt="" width="1200" height="800"${lazy ? ' loading="lazy"' : ""} decoding="async"></div>` : "";
+const creditLine = (c) => (c ? [c.artist && c.artist !== "Unknown" ? c.artist : "", c.title, c.date].filter(Boolean).map(esc).join("，") : "");
+// 栏目标签:中文名 + 英文小字,颜色按栏目轮换
+const catLabel = (p) => {
+  const name = p.type === "book" ? "读书" : p.section || "新知";
+  const i = Math.max(0, CATS.findIndex((c) => c[1] === name));
+  const en = (CATS[i] && CATS[i][1] === name ? CATS[i][0] : "notes").toUpperCase();
+  return `<div class="cat-label c${i % 4}">${esc(name)}${en !== name.toUpperCase() ? `<i>${en}</i>` : ""}</div>`;
+};
+// Psyche 式卡片:大图 → 栏目标签 → 标题 → 一句话 → 时长
+const card = (p, { cls = "", tag = "h3", eager = false } = {}) => `<article class="card${cls ? ` ${cls}` : ""} reveal"><a class="press" href="${url(p)}">
+    ${pic(p, "pic", !eager)}
+    ${catLabel(p)}
+    <${tag} class="card-title">${esc(p.title)}</${tag}>
+    ${p.subtitle ? `<p class="card-dek">${esc(p.subtitle)}</p>` : `<p class="card-dek">${esc(p.summary)}</p>`}
+    <div class="card-meta">${p.type === "book" ? `${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)}` : ""} · ` : ""}约 ${p.minutes} 分钟<span class="read-progress" data-progress="${url(p)}"></span></div>
+  </a></article>`;
 // 主标题 + 副标题:front matter 没写 subtitle 时,把“主标题：说明”按第一个全角冒号拆开
 for (const p of posts) {
   if (!p.subtitle && p.title.includes("：")) {
@@ -362,7 +390,6 @@ ${list
 
 // ---------- 每期报纸 ----------
 const edUrl = (ed) => `${base}/editions/${ed.date}.html`;
-const quizLetters = "ABCDEF";
 
 function mastheadFor(ed) {
   const storyMin = ed ? ed.stories.reduce((a, s) => a + s.minutes, 0) : 0;
@@ -383,69 +410,30 @@ function mastheadFor(ed) {
 function frontPage(ed) {
   const { stories, book, lead, data } = ed;
   const others = stories.filter((s) => s !== lead);
-  const leadHtml = lead
-    ? `<article class="fp-lead reveal">
-    <div class="kicker">头条${lead.section ? ` · ${esc(lead.section)}` : ""}${lead.dateline ? `<span class="dl">${esc(lead.dateline)}</span>` : ""}</div>
-    <a class="fp-lead-link" href="${url(lead)}"><h2 class="fp-lead-title">${esc(lead.title)}</h2></a>
-    ${sub(lead)}
-    <p class="dek">${esc(lead.summary)}</p>
-    <div class="fp-lead-body prose excerpt nodrop">${lead.excerpt}</div>
-    <div class="meta"><span>约 ${lead.minutes} 分钟</span><span class="read-progress" data-progress="${url(lead)}"></span></div>
-    <a class="read press" href="${url(lead)}">阅读全文</a>
-  </article>`
-    : "";
+  const leadHtml = lead ? card(lead, { cls: "card-lead", tag: "h2", eager: true }) : "";
   const num = data.number
-    ? `<div class="fp-mod fp-num reveal"><div class="label">今日数字 <em>By the Numbers</em></div><b>${esc(data.number.value)}</b><p>${esc(data.number.text)}</p></div>`
+    ? `<div class="fp-mod fp-num reveal"><div class="label en-label">By the Numbers</div><b>${esc(data.number.value)}</b><p>${esc(data.number.text)}</p></div>`
     : "";
   const word = data.word
-    ? `<div class="fp-mod fp-word reveal"><div class="label">今日一词 <em>Word of the Day</em></div><b>${esc(data.word.term)}</b>${data.word.en ? `<em class="en">${esc(data.word.en)}</em>` : ""}<p>${esc(data.word.text)}</p></div>`
-    : "";
-  const quiz = data.quiz
-    ? `<div class="fp-mod fp-quiz reveal" data-quiz="${esc(ed.date)}" data-answer="${+data.quiz.answer}">
-    <div class="label">今日小测 <em>Quiz</em></div>
-    <p class="q">${esc(data.quiz.q)}</p>
-    <div class="opts">${data.quiz.options.map((o, i) => `<button type="button" class="opt" data-i="${i}"><span class="opt-k">${quizLetters[i]}</span><span class="opt-t">${esc(o)}</span></button>`).join("")}</div>
-    <p class="explain">${esc(data.quiz.explain || "")}</p>
-  </div>`
+    ? `<div class="fp-mod fp-word reveal"><div class="label en-label">Word of the Day</div><b>${esc(data.word.term)}</b>${data.word.en ? `<em class="en">${esc(data.word.en)}</em>` : ""}<p>${esc(data.word.text)}</p></div>`
     : "";
   const quote = data.quote
-    ? `<figure class="fp-mod fp-quote reveal"><div class="label">一句话 <em>Quote</em></div><blockquote>${esc(data.quote.text)}</blockquote><figcaption>${esc(data.quote.by || "")}</figcaption></figure>`
+    ? `<figure class="fp-mod fp-quote reveal"><div class="label en-label">Quote</div><blockquote>${esc(data.quote.text)}</blockquote><figcaption>${esc(data.quote.by || "")}</figcaption></figure>`
     : "";
-  const grid = others.length
-    ? `<section class="fp-grid">
-${others
-  .map(
-    (s) => `  <article class="fp-item reveal"><a class="press" href="${url(s)}">
-    <div class="kicker">${esc(s.section || "新知")}${s.dateline ? `<span class="dl">${esc(s.dateline)}</span>` : ""}</div>
-    <h3>${esc(s.title)}</h3>
-    ${sub(s, "subtitle sm")}
-    <p>${esc(s.summary)}</p>
-    <div class="meta"><span>约 ${s.minutes} 分钟</span><span class="read-progress" data-progress="${url(s)}"></span></div>
-  </a></article>`
-  )
-  .join("\n")}
-</section>`
-    : "";
+  const grid = others.length ? `<section class="cards">\n${others.map((s) => card(s)).join("\n")}\n</section>` : "";
   const bookHtml = book
-    ? `<section class="fp-book reveal">
-  <h2 class="sec-head"><span>深度阅读 <em>Long Read</em></span></h2>
-  <div class="fp-book-in">
-    <a class="fp-book-tp press" href="${url(book)}">${titlePage(book)}</a>
-    <div class="fp-book-text">
-      <div class="kicker">读书 · 全书精华</div>
-      <a href="${url(book)}"><h3>${esc(book.title)}</h3></a>${sub(book, "subtitle sm")}
-      <p class="dek">${esc(book.summary)}</p>
-      <div class="meta">${bookName(book)}${book.bookAuthor ? ` ${esc(book.bookAuthor)} 著` : ""}<span>约 ${book.minutes} 分钟</span><span class="read-progress" data-progress="${url(book)}"></span></div>
-      <div class="pairing"><em>Pairing</em>佐读 · ${pairing(book.minutes)}</div>
-      <a class="read press" href="${url(book)}">开始深度阅读</a>
-    </div>
-  </div>
+    ? `<section class="band band-book">
+  <div class="band-head reveal"><h2>深度阅读</h2><span>每天一本书的全书精华</span></div>
+  ${card(book, { cls: "card-lead" })}
 </section>`
     : "";
-  const sideA = num + word, sideB = quiz + quote;
-  return `${leadHtml || sideA ? `<section class="fp-top${leadHtml ? "" : " no-lead"}">${leadHtml}${sideA ? `<aside class="fp-side">${sideA}</aside>` : ""}</section>` : ""}
+  const mods = num + word + quote;
+  return `${leadHtml}
 ${grid}
-${sideB ? `<section class="fp-mods">${sideB}</section>` : ""}
+${mods ? `<section class="band band-mods">
+  <div class="band-head reveal"><h2>今日小栏目</h2><span>两分钟读完</span></div>
+  <div class="mods">${mods}</div>
+</section>` : ""}
 ${bookHtml}`;
 }
 
@@ -474,7 +462,7 @@ fs.writeFileSync(
   layout({
     title: `${config.title} · ${config.description}`,
     content: mastheadFor(latestEd) + "<!--SECTIONS-->" + (latestEd ? frontPage(latestEd) : `<p class="empty">第一期即将出版。</p>`) +
-      (moreEds.length ? `<section class="more"><h2 class="sec-head"><span>往期 <em>Archive</em></span><a href="${base}/archive.html">全部往期</a></h2>${editionRows(moreEds)}</section>` : ""),
+      (moreEds.length ? `<section class="more"><div class="band-head reveal"><h2>往期</h2><a href="${base}/archive.html">全部往期</a></div>${editionRows(moreEds)}</section>` : ""),
     page: "is-home",
     active: "home",
   })
@@ -495,7 +483,7 @@ function indexPage(file, heading, sub, inner, active) {
 indexPage("archive.html", "往期", `共 ${editions.length} 期`, editionRows(editions), "archive");
 for (const [slug, name] of CATS) {
   const list = posts.filter((p) => p.section === name);
-  indexPage(`category/${slug}.html`, name, `栏目 · ${list.length} 篇`, list.length ? listHtml(list) : `<p class="empty">本栏目即将上线，敬请期待。</p>`, slug);
+  indexPage(`category/${slug}.html`, name, `栏目 · ${list.length} 篇`, list.length ? `<section class="cards cards-list">${list.map((p) => card(p)).join("\n")}</section>` : `<p class="empty">本栏目即将上线，敬请期待。</p>`, slug);
 }
 
 // ---------- 文章页 ----------
@@ -530,6 +518,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
   const content = `<div class="post-layout${hasToc ? " has-toc" : ""}">
 <article class="post${isBook ? " is-book" : " is-story"}">
   <header class="post-head">
+    ${p.image ? `<figure class="hero">${pic(p, "pic", false)}${p.image.credit ? `<figcaption>${creditLine(p.image.credit)}<span>图片：<a href="${esc(p.image.credit.url)}" target="_blank" rel="noopener">大都会艺术博物馆</a> · 公有领域</span></figcaption>` : ""}</figure>` : ""}
     <div class="tag">${isBook ? "深度阅读" : catLink(p) || "新知"}<span class="num">${no(p.issue)}</span></div>
     <h1>${esc(p.title)}</h1>
     ${sub(p)}
