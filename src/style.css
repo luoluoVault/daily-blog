@@ -1428,3 +1428,15 @@ section.more .band-head { margin-bottom: 16px; }
 .prose { font-size: 17px; line-height: 1.85; }
 @media (max-width: 640px) { .prose { font-size: calc((100vw - 48px) / 19.6); } }
 .prose p { margin: 1.15em 0; }
+
+/* =========================================================
+   头条卡片:学 Psyche 的大小对比和紧凑程度
+   卡片内部挨得紧(图、栏目、标题、副题、书名连成一块),卡片之间留大空白
+   标题不再特别大,但字重加一点,靠字重而不是字号撑住层级
+   ========================================================= */
+.card-lead .pic { margin-bottom: 18px; }
+.card-lead .cat-label { font-size: 12.5px; letter-spacing: 0.12em; }
+.card-lead .card-title { margin-top: 8px; font-family: "Noto Serif SC", var(--display-serif); font-weight: 600; font-size: clamp(26px, 7.2vw, 34px); line-height: 1.34; letter-spacing: 0; }
+.card-lead .card-dek { margin-top: 8px; font-size: 16px; line-height: 1.65; color: var(--muted); }
+.card-lead .card-meta { margin-top: 10px; font-size: 13.5px; font-weight: 400; color: var(--ink-2); letter-spacing: 0.02em; }
+.is-home .card-lead + .card-lead { padding-top: 64px; }
