@@ -579,9 +579,7 @@ ${p.toc.map((t) => `    <li class="lv${t.level}"><a href="#${t.id}" data-id="${t
     <p class="post-meta">${isBook ? `${bookName(p)}${p.bookAuthor ? ` ${esc(p.bookAuthor)} 著` : ""} · ` : ""}${esc(cnDate(p.date, false))} · 日知录编辑部</p>
     ${actionsHtml(p)}
   </header>
-  ${isBook ? titlePage(p) : ""}
-  ${points ? `<section class="keypoints"><h2 class="label">要点 <em>Highlights</em></h2><ol class="points">${points}</ol></section>` : ""}
-  <div class="prose${p.nodrop ? " nodrop" : ""}">${p.html}</div>
+  <div class="prose">${p.html}</div>
   ${p.source ? `<p class="source"><b>参考</b>${esc(p.source)}${/^https?:\/\//.test(p.link) ? ` <a class="src-link" href="${esc(p.link)}" target="_blank" rel="noopener">原文 ↗</a>` : ""}</p>` : ""}
   ${p.tags.length ? `<p class="post-tags">${p.tags.map((t) => `<a href="${tagUrl(t)}">${esc(t)}</a>`).join("")}</p>` : ""}
   <div class="endmark">— 完 —</div>
