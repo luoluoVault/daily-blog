@@ -10,56 +10,24 @@ source: 零基预算(Zero-Based Budgeting)在个人理财中的通行做法；El
 link: https://support.microsoft.com/zh-cn/excel/functions/sumif-function
 tags: [理财, 习惯]
 ---
-
 <section class="intro">
 <p>月初生活费到账，2000 元，看着挺多。第二周买了双鞋、请室友喝了几次奶茶、点了几回外卖，月底最后十天只剩 300 元，只好天天食堂最便宜的套餐，或者开口再跟家里要。问题往往不在于钱少，而在于钱到账时没有计划：每一笔花出去时都觉得“就这一点”，加起来却远超预期。今天教你一个简单的方法，加一张能自动算账的表格，二十分钟建好，用一整个学期。</p>
 </section>
 
-<div class="brief">
-  <div class="brief-label">你将学会 <em>You'll Learn</em></div>
-  <ul>
-    <li>用<b>零基预算</b>把每月生活费分到具体用途，收入减支出等于零。</li>
-    <li>建一张<b>四列记账表</b>，用 <b>SUMIF</b> 自动算出每类花了多少、还剩多少。</li>
-    <li>某一类超支时，知道<b>从哪一类挪</b>，而不是月底才发现。</li>
-  </ul>
-</div>
-
 <h4 class="mini">什么是零基预算</h4>
 <p>零基预算是个人理财里常用的一种做法：每个月从零开始，<b>在钱花出去之前</b>，把收入分配给具体的用途，直到“收入 − 所有分配 = 0”。“零”不是说要把钱花光，存起来也是一种用途，“储蓄 300 元”同样是一项分配。它和“先花，月底看剩多少”正好相反：每一块钱提前有了任务。</p>
 <p>分配比例可以参考一个常见的框架：美国学者伊丽莎白·沃伦（Elizabeth Warren）和女儿在 2005 年的《All Your Worth》里提出把税后收入分成三份：<b>50% 用于必需开支，30% 用于想要的东西，20% 用于储蓄</b>。这个比例是为有工作的家庭设计的，学生的必需开支（主要是吃饭）比例通常更高，可以把它当作起点，按自己的情况调。</p>
-
 <h4 class="mini">方法：四步建好你的预算表</h4>
 <p><b>第 1 步，列出本月收入和固定支出。</b>生活费、兼职、奖学金都写上。再把确定要花的先扣掉：话费、会员续费、已经约好的车票。</p>
 <p><b>第 2 步，分配剩下的钱，直到等于零。</b>学生一般分五六类就够了：吃饭、日用、交通、学习、娱乐社交、储蓄。吃饭可以按“每天预算 × 天数”估算。<b>常见错误</b>：分类太细，记账变成负担，坚持不过两周。</p>
-
-<figure class="bars switch" data-unit="" data-max="1200">
-  <div class="bars-title">2000 元生活费的去向（示例，单位：元）</div>
-  <div class="seg-tabs" role="tablist"><button type="button" role="tab">先花后看</button><button type="button" role="tab">零基预算</button></div>
-  <div class="brow" style="--v:0" data-vals="1050,1080"><span class="k">吃饭</span><span class="track"><i></i></span><span class="v">0</span></div>
-  <div class="brow" style="--v:0" data-vals="150,150"><span class="k">日用交通</span><span class="track"><i></i></span><span class="v">0</span></div>
-  <div class="brow" style="--v:0" data-vals="100,120"><span class="k">学习</span><span class="track"><i></i></span><span class="v">0</span></div>
-  <div class="brow" style="--v:0" data-vals="700,350"><span class="k">娱乐社交</span><span class="track"><i></i></span><span class="v">0</span></div>
-  <div class="brow hi" style="--v:0" data-vals="0,300"><span class="k">储蓄</span><span class="track"><i></i></span><span class="v">0</span></div>
-  <figcaption data-caps="示例数字：没有计划时，娱乐社交悄悄吃掉了 700 元，月底没有剩余，最后几天只能压缩吃饭。|示例数字：月初就定好每类上限，娱乐社交 350 元，储蓄 300 元，五类加起来正好 2000 元。">示例数字：没有计划时，娱乐社交悄悄吃掉了 700 元，月底没有剩余，最后几天只能压缩吃饭。</figcaption>
-</figure>
-
+<p>2000 元生活费的去向（示例，单位：元）：</p><ul><li>吃饭：0</li><li>日用交通：0</li><li>学习：0</li><li>娱乐社交：0</li><li>储蓄：0</li></ul><p>示例数字：没有计划时，娱乐社交悄悄吃掉了 700 元，月底没有剩余，最后几天只能压缩吃饭。</p>
 <p><b>第 3 步，建一张四列的流水表。</b>在 Excel、WPS 或任何表格软件里建一张表：A 列日期，B 列内容，C 列类别，D 列金额。每花一笔记一行，类别只能从你定好的五六类里选（可以用“数据验证”做成下拉菜单，避免写成“吃饭”“餐饮”两种）。</p>
 <p><b>第 4 步，用 SUMIF 自动汇总。</b>在旁边建一个小汇总区：F 列写类别名，G 列写预算，H 列算已花，I 列算剩余。</p>
-<div class="formula">
-  <div class="formula-label">SUMIF 公式 <em>Formula</em></div>
-  <p>H2 已花：<i>=SUMIF(C:C,F2,D:D)</i></p>
-  <p>I2 剩余：<i>=G2-H2</i></p>
-  <small>意思是：在 C 列里找所有等于 F2（比如“吃饭”）的行，把这些行 D 列的金额加起来。写好第一行，往下拖，每一类都自动算出来。</small>
-</div>
+<p>H2 已花：<i>=SUMIF(C:C,F2,D:D)</i></p><p>I2 剩余：<i>=G2-H2</i></p><p>意思是：在 C 列里找所有等于 F2（比如“吃饭”）的行，把这些行 D 列的金额加起来。写好第一行，往下拖，每一类都自动算出来。</p>
 <p>再在 I 列设一个“条件格式”：小于 0 时标红。哪一类超支，一眼就能看到。</p>
-
-<div class="howto">
-  <div class="howto-label">今天就用 <em>Use It Today</em></div>
-  <ol>
-    <li><b>今晚建表。</b>四列流水加一个汇总区，写好 SUMIF 和“剩余”公式，类别不超过六个。</li>
-    <li><b>补记最近七天。</b>翻支付软件的账单，把这七天的支出补进表里，看看哪一类超出你的预想。</li>
-    <li><b>下次生活费到账当天，先分配再花。</b>把每一类的预算写进 G 列，确认收入减分配等于零。</li>
-  </ol>
-</div>
-
-<p class="takeaway">钱到账先派任务，每笔当天记一行；超了就挪，别等月底。</p>
+<h4 class="mini">今天就用</h4><ol>
+<li><b>今晚建表。</b>四列流水加一个汇总区，写好 SUMIF 和“剩余”公式，类别不超过六个。</li>
+<li><b>补记最近七天。</b>翻支付软件的账单，把这七天的支出补进表里，看看哪一类超出你的预想。</li>
+<li><b>下次生活费到账当天，先分配再花。</b>把每一类的预算写进 G 列，确认收入减分配等于零。</li>
+</ol>
+<p>钱到账先派任务，每笔当天记一行；超了就挪，别等月底。</p>

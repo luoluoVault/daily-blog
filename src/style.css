@@ -1244,3 +1244,18 @@ body.listening .le-play svg { fill: var(--paper); }
 .set-rate-range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
 .set-rate-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--accent); border: 3px solid var(--paper); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
 .set-rate-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px solid var(--paper); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+
+/* =========================================================
+   纯文字正文:不要首字下沉、不要装饰,小标题放大、用墨色
+   ========================================================= */
+.post .prose > p:first-child::first-letter,
+.post .prose > .intro > p:first-child::first-letter,
+.excerpt > p:first-child::first-letter { float: none; font: inherit; margin: 0; }
+.prose h2 { margin: 2.4em 0 0.7em; font: 400 1.6em/1.35 var(--display-serif, var(--serif)); letter-spacing: 0; text-align: left; color: var(--ink); }
+.prose h2::before { display: none; }
+.prose h3 { margin: 2em 0 0.6em; font: 400 1.35em/1.4 var(--display-serif, var(--serif)); letter-spacing: 0; color: var(--ink); }
+.prose h4.mini { margin: 2em 0 0.5em; font: 400 1.3em/1.4 var(--display-serif, var(--serif)); letter-spacing: 0; color: var(--ink); }
+.prose ol > li::before { font: 400 1em/1.75 var(--sans); color: var(--muted); }
+.prose blockquote { border: 0; padding: 0 0 0 1em; text-align: left; font: 400 1.08em/1.8 var(--display-serif, var(--serif)); border-left: 2px solid var(--line); }
+.prose blockquote p { text-align: left; }
+.prose .note { margin-top: 2.4em; font-size: 0.82em; color: var(--muted); }
